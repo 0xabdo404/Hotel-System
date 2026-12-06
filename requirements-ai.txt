@@ -1,0 +1,10 @@
+# جزء الـ AI (للبناء على Kaggle أو جهازك). الموقع نفسه محتاج Flask بس (requirements.txt).
+pandas
+numpy
+torch
+transformers
+sentence-transformers
+tqdm
+contractions      # للـ preprocess بس
+google-genai      # اختياري (Gemini). من غيره القاموس بيشتغل
+python-dotenv     # اختياري

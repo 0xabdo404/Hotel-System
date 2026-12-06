@@ -1,0 +1,990 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>inbook</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232563EB'/%3E%3Ctext x='16' y='23' font-size='20' text-anchor='middle' fill='%23ffffff' font-family='Arial' font-weight='700'%3Ei%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Inter:wght@400;600;700;800&display=swap">
+  <style>
+:root{
+  --dark:#141518;
+  --dark2:#1f2127;
+  --blue:#2563EB;
+  --blue2:#1d4ed8;
+  --blue-soft:#eff6ff;
+  --gold:#F59E0B;
+  --gold-soft:#fef3c7;
+  --bg:#F8FAFC;
+  --card:#ffffff;
+  --ink:#111827;
+  --mute:#6B7280;
+  --line:#E5E7EB;
+  --ok:#16a34a;
+  --bad:#dc2626;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:Cairo,Inter,Tahoma,"Segoe UI",Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.6}
+a{color:inherit}
+
+/* الهيدر */
+header{background:var(--dark);color:#fff;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 5vw;position:sticky;top:0;z-index:40;border-bottom:1px solid #262930}
+header a{color:#e5e7eb;text-decoration:none;transition:.15s}
+header a:hover{color:#fff}
+.logo{font-size:1.35rem;font-weight:800;display:flex;align-items:center;gap:9px;color:#fff!important;letter-spacing:-.3px}
+.logo b{background:var(--blue);color:#fff;border-radius:8px;width:30px;height:30px;display:inline-flex;align-items:center;justify-content:center;font-weight:800}
+nav{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+nav a,nav button{font:inherit;font-size:.9rem;background:none;border:0;color:#d1d5db;cursor:pointer;padding:6px 12px;border-radius:8px;font-weight:600;transition:.15s}
+nav a:hover,nav button:hover{background:var(--dark2);color:#fff}
+nav a.active{background:var(--blue);color:#fff}
+nav .pts{background:var(--gold-soft);color:#92400e;font-weight:700;border:1px solid #fde68a}
+nav .pts:hover{background:#fde68a;color:#78350f}
+
+main{max-width:1180px;margin:0 auto;padding:24px 5vw 64px}
+main.home-main{max-width:100%;padding:0}
+
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:16px;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+h1,h2,h3{margin:.3em 0;font-weight:800}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:end}
+label{display:flex;flex-direction:column;font-size:.85rem;color:var(--mute);gap:4px;flex:1;min-width:130px;font-weight:600}
+select,input,textarea{font:inherit;padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);outline:none;transition:.15s}
+select:focus,input:focus,textarea:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(37,99,235,.12)}
+
+.btn{background:var(--blue);color:#fff;border:0;border-radius:10px;padding:9px 18px;font:inherit;font-weight:700;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;transition:.15s}
+.btn:hover{background:var(--blue2)}
+.btn.sec{background:#fff;color:var(--ink);border:1px solid var(--line)}
+.btn.sec:hover{background:#f3f4f6}
+.btn.bad{background:var(--bad);color:#fff}.btn.ok{background:var(--ok);color:#fff}.btn.sm{padding:6px 13px;font-size:.83rem}
+.btn:disabled{opacity:.45;cursor:default}
+
+.chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:8px}
+.chip{border:1px solid var(--line);background:#fff;border-radius:20px;padding:4px 12px;cursor:pointer;font-size:.82rem;font-weight:600;color:#374151;transition:.15s}
+.chip:hover{border-color:var(--blue);color:var(--blue)}
+.chip.on{background:var(--blue);color:#fff;border-color:var(--blue)}
+
+/* عرض الفنادق (Grid + كروت أفقية مطابقة لتصميم Figma) */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:16px}
+.hotel{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;text-decoration:none;color:inherit;display:flex;flex-direction:column;transition:.18s;box-shadow:0 1px 3px rgba(0,0,0,.03)}
+.hotel:hover{box-shadow:0 10px 25px rgba(17,24,39,.08);transform:translateY(-2px);border-color:#cbd5e1}
+.hotel img{width:100%;height:165px;object-fit:cover;display:block}
+.hotel .b{padding:14px;display:flex;flex-direction:column;gap:6px;flex:1}
+.hotel h3{font-size:1.05rem;margin:0;color:var(--ink)}
+.muted{color:var(--mute);font-size:.85rem}
+.price{color:var(--ink);font-weight:800;font-size:1.05rem}
+.price i{font-style:normal;color:var(--blue)}
+.tag{display:inline-block;background:var(--blue-soft);color:var(--blue2);border-radius:6px;padding:2px 8px;margin:2px 2px 0 0;font-size:.76rem;font-weight:600}
+.gold{color:var(--gold)}.ok-t{color:var(--ok)}.err{color:var(--bad)}.pre{white-space:pre-line}
+
+/* قائمة الفنادق الأفقية في صفحة البحث (نفس كروت Figma) */
+.hlist{display:flex;flex-direction:column;gap:14px}
+.hrow{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;display:grid;grid-template-columns:240px 1fr auto;gap:16px;align-items:stretch;transition:.18s;box-shadow:0 1px 3px rgba(0,0,0,.03)}
+.hrow:hover{box-shadow:0 10px 25px rgba(17,24,39,.08);border-color:#cbd5e1}
+.hrow img{width:100%;height:100%;min-height:175px;max-height:210px;object-fit:cover;display:block}
+.hrow .hinfo{padding:16px 4px;display:flex;flex-direction:column;justify-content:center;gap:6px}
+.hrow .hinfo h3{margin:0;font-size:1.12rem}
+.hrow .hact{padding:16px;display:flex;flex-direction:column;justify-content:center;align-items:flex-end;gap:8px;border-inline-start:1px solid #f3f4f6;min-width:195px;background:#fcfcfd}
+@media(max-width:780px){
+  .hrow{grid-template-columns:1fr}
+  .hrow img{max-height:190px}
+  .hrow .hinfo{padding:0 16px}
+  .hrow .hact{align-items:stretch;border-inline-start:0;border-top:1px solid #f3f4f6}
+}
+
+.layout{display:grid;grid-template-columns:270px 1fr;gap:20px;align-items:start}
+@media(max-width:860px){.layout,.two{grid-template-columns:1fr!important}}
+.two{display:grid;grid-template-columns:1.5fr 1fr;gap:20px;align-items:start}
+.hero-img{width:100%;height:300px;object-fit:cover;border-radius:16px}
+
+table{width:100%;border-collapse:collapse;font-size:.9rem}
+td,th{border-bottom:1px solid var(--line);padding:11px 10px;text-align:start}
+th{color:var(--mute);font-weight:700;font-size:.82rem;background:#f9fafb}
+.st{padding:3px 10px;border-radius:20px;font-size:.78rem;font-weight:700;background:#f3f4f6;white-space:nowrap}
+.st.CONFIRMED{background:#dcfce7;color:var(--ok)}.st.REJECTED,.st.CANCELLED,.st.EXPIRED{background:#fee2e2;color:var(--bad)}.st.PENDING{background:#fef3c7;color:#92400e}
+
+/* بطاقات الإحصائيات والمحفظة (Figma) */
+.stat{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;margin-bottom:18px}
+.stat div{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px 18px;box-shadow:0 1px 3px rgba(0,0,0,.03)}
+.stat b{display:block;font-size:1.65rem;color:var(--ink);margin-top:4px}
+.wallet-banner{background:linear-gradient(135deg,#0f1115,#1e222b);color:#fff;border-radius:18px;padding:24px 28px;margin-bottom:20px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px;box-shadow:0 10px 25px rgba(0,0,0,.12)}
+.wallet-banner .w-icon{width:52px;height:52px;border-radius:14px;background:rgba(245,158,11,.15);border:1px solid rgba(245,158,11,.35);display:flex;align-items:center;justify-content:center;font-size:1.5rem}
+.wallet-banner .w-bal{font-size:2.1rem;font-weight:800;color:var(--gold);line-height:1.1}
+.pkg{text-align:center;padding:22px 16px;transition:.18s}
+.pkg:hover{transform:translateY(-3px);border-color:var(--blue)}
+.pkg .tier{width:44px;height:44px;border-radius:50%;margin:0 auto 10px;display:flex;align-items:center;justify-content:center;font-size:1.2rem;color:#fff;font-weight:800}
+.pkg b{font-size:1.6rem;color:var(--ink);display:block;margin:4px 0}
+
+.pager{text-align:center;margin-top:18px;display:flex;gap:12px;justify-content:center;align-items:center}
+.pick{display:flex;gap:8px;flex-wrap:wrap}.pick img{width:68px;height:48px;object-fit:cover;border-radius:8px;cursor:pointer;border:3px solid transparent;opacity:.7}.pick img.on{border-color:var(--blue);opacity:1}
+iframe{width:100%;height:300px;border:0;border-radius:12px}
+.msg{padding:11px 15px;border-radius:10px;margin:10px 0;background:var(--blue-soft);color:var(--blue2);font-weight:600}.msg.bad{background:#fee2e2;color:var(--bad)}
+.ltr{direction:ltr;unicode-bidi:isolate;display:inline-block}
+
+/* ===== الصفحة الرئيسية بتصميم Figma ===== */
+.fg-hero{position:relative;height:470px;overflow:hidden;display:flex;align-items:center;justify-content:center;text-align:center;color:#fff;background:#0f172a}
+.fg-hero video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0}
+.fg-hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(15,23,42,.38),rgba(15,23,42,.58));z-index:1}
+.fg-hero-in{position:relative;z-index:2;max-width:680px;padding:0 20px}
+.fg-hero h1{font-size:3rem;font-weight:800;margin:0 0 8px;letter-spacing:-.5px;text-shadow:0 2px 16px rgba(0,0,0,.45)}
+.fg-hero p{font-size:1.1rem;color:#f1f5f9;margin:0 0 20px;text-shadow:0 1px 10px rgba(0,0,0,.45)}
+.fg-hero-btn{background:rgba(255,255,255,.14);backdrop-filter:blur(6px);border:1.5px solid rgba(255,255,255,.85);color:#fff;padding:11px 28px;border-radius:8px;font:inherit;font-weight:700;cursor:pointer;text-decoration:none;display:inline-block;transition:.18s}
+.fg-hero-btn:hover{background:#fff;color:var(--dark)}
+
+.fg-wrap{max-width:1120px;margin:0 auto;padding:36px 5vw}
+.fg-action-cards{display:grid;grid-template-columns:repeat(2,1fr);gap:18px;margin-bottom:44px}
+@media(max-width:680px){.fg-action-cards{grid-template-columns:1fr}}
+.fg-acard{background:#fff;border:1px solid var(--line);border-radius:12px;padding:22px 24px;display:flex;justify-content:space-between;align-items:center;gap:14px;text-decoration:none;color:var(--ink);transition:.18s;box-shadow:0 2px 8px rgba(0,0,0,.03)}
+.fg-acard:hover{border-color:var(--blue);transform:translateY(-2px);box-shadow:0 8px 20px rgba(37,99,235,.08)}
+.fg-acard h3{margin:0 0 4px;font-size:1.05rem}
+.fg-acard p{margin:0;color:var(--mute);font-size:.86rem}
+.fg-acard .arr{font-size:1.25rem;color:var(--blue);font-weight:800}
+
+.fg-split{display:grid;grid-template-columns:1fr 1fr;gap:32px;align-items:center;margin-bottom:48px}
+@media(max-width:820px){.fg-split{grid-template-columns:1fr}}
+.fg-split img{width:100%;height:290px;object-fit:cover;border-radius:14px;box-shadow:0 8px 24px rgba(0,0,0,.08)}
+.fg-badge{display:inline-block;background:var(--blue);color:#fff;font-size:.75rem;font-weight:700;padding:3px 10px;border-radius:6px;margin-bottom:10px}
+.fg-split h2{font-size:1.6rem;margin:0 0 10px}
+.fg-split p{color:var(--mute);margin:0 0 18px;font-size:.95rem}
+
+.fg-about{position:relative;border-radius:16px;overflow:hidden;min-height:260px;display:flex;align-items:center;justify-content:center;text-align:center;color:#fff;padding:40px 24px;margin-bottom:20px;background:#111827}
+.fg-about img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.45}
+.fg-about-in{position:relative;z-index:1;max-width:720px}
+.fg-about h2{font-size:1.7rem;margin:0 0 10px}
+.fg-about p{color:#e5e7eb;margin:0;font-size:.96rem}
+
+/* الفوتر الداكن بأعمدة Figma */
+.fg-footer{background:var(--dark);color:#9ca3af;padding:40px 5vw 24px;margin-top:40px}
+.fg-fgrid{max-width:1120px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr);gap:24px;padding-bottom:24px;border-bottom:1px solid #262930}
+@media(max-width:720px){.fg-fgrid{grid-template-columns:repeat(2,1fr)}}
+.fg-footer h4{color:#fff;margin:0 0 10px;font-size:.95rem}
+.fg-footer a{display:block;color:#9ca3af;text-decoration:none;font-size:.86rem;margin-bottom:6px}
+.fg-footer a:hover{color:#fff}
+.fg-fbot{max-width:1120px;margin:16px auto 0;text-align:center;font-size:.8rem;color:#6b7280}
+
+/* المساعد الذكي (Modal في المنتصف زي Figma + زر عائم) */
+.assistant{border:1px solid var(--line);border-radius:16px;background:#fff;overflow:hidden}
+.ahead{background:var(--dark);color:#fff;padding:12px 16px;display:flex;align-items:center;gap:10px;font-weight:700}
+.ahead i{width:9px;height:9px;border-radius:50%;background:#22c55e;display:inline-block}
+.alog{height:310px;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:10px;background:#f8fafc}
+.bub{max-width:82%;padding:10px 14px;border-radius:14px;white-space:pre-line;font-size:.92rem}
+.bub.bot{background:#e5e7eb;color:#111827;align-self:flex-start;border-end-start-radius:4px}
+.bub.me{background:var(--blue);color:#fff;align-self:flex-end;border-end-end-radius:4px}
+.abar{display:flex;gap:8px;padding:10px;border-top:1px solid var(--line);background:#fff}.abar input{flex:1}
+.fabbtn{position:fixed;inset-inline-end:20px;bottom:20px;z-index:60;width:56px;height:56px;border-radius:50%;border:0;background:var(--blue);color:#fff;font-size:1.45rem;cursor:pointer;box-shadow:0 8px 24px rgba(37,99,235,.4)}
+.fbackdrop{position:fixed;inset:0;background:rgba(15,23,42,.5);z-index:59;display:flex;align-items:center;justify-content:center;padding:16px}
+.fbackdrop[hidden]{display:none}
+.fpanel{width:min(460px,95vw);margin:0;box-shadow:0 20px 50px rgba(0,0,0,.25);background:#fff}
+.fpanel .alog{height:min(350px,52vh)}
+.fpanel .hl{display:block;background:#fff;border:1px solid var(--line);border-radius:10px;padding:7px 11px;margin-top:6px;text-decoration:none;color:var(--ink);font-size:.84rem;font-weight:600}
+.fpanel .hl:hover{border-color:var(--blue);color:var(--blue)}
+.fclose{margin-inline-start:auto;background:none;border:0;color:#fff;font-size:1.3rem;cursor:pointer}
+
+/* مودال الفنادق المشابهة (نفس تصميم Figma) */
+.sim-modal{width:min(540px,95vw);background:#fff;border-radius:18px;overflow:hidden;box-shadow:0 20px 50px rgba(0,0,0,.25)}
+.sim-head{padding:16px 20px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}
+.sim-body{padding:14px 18px;max-height:70vh;overflow-y:auto;display:flex;flex-direction:column;gap:10px}
+.sim-item{display:flex;align-items:center;gap:12px;border:1px solid var(--line);border-radius:12px;padding:10px}
+.sim-item img{width:64px;height:54px;border-radius:8px;object-fit:cover}
+  
+/* ===== v22: مفضلة، تقييم، دفع، أدمن، دخول بفيديو ===== */
+.hotel,.hrow{position:relative}
+.heart{position:absolute;top:10px;inset-inline-start:10px;width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,.93);display:flex;align-items:center;justify-content:center;font-size:1.2rem;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.2);color:#9ca3af;transition:.15s;z-index:3;user-select:none;line-height:1}
+.heart:hover{transform:scale(1.12);color:#ef4444}.heart.on{color:#ef4444}
+.heart.inl{position:static;display:inline-flex;vertical-align:middle;margin-inline-start:8px;width:34px;height:34px;box-shadow:none;border:1px solid var(--line)}
+.mback{position:fixed;inset:0;background:rgba(15,23,42,.55);display:flex;align-items:center;justify-content:center;z-index:120;padding:16px}
+.mbox{background:#fff;border-radius:18px;padding:22px;max-width:470px;width:100%;max-height:90vh;overflow:auto;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+.mbox h3{margin-top:0}
+.starpick{display:flex;gap:4px;margin:6px 0 12px}.starpick span{font-size:2rem;cursor:pointer;color:#d1d5db;line-height:1;transition:.1s}.starpick span.on{color:#f59e0b}
+.review{border-top:1px solid #f3f4f6;padding:10px 0}.review:first-child{border-top:0}
+.pm{border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;margin:8px 0;cursor:pointer;display:block}.pm.on{border-color:var(--blue);background:var(--blue-soft)}
+.pm b{display:block}.pm .num{font-size:1.25rem;font-weight:800;direction:ltr;display:inline-block}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 16px}.tab{border:1px solid var(--line);background:#fff;border-radius:10px;padding:8px 16px;font:inherit;font-weight:700;cursor:pointer;color:#374151}.tab.on{background:var(--blue);border-color:var(--blue);color:#fff}
+.perms{display:flex;flex-wrap:wrap;gap:6px 14px;margin:6px 0}.perms label{display:inline-flex;align-items:center;gap:6px;font-weight:600;font-size:.85rem}.perms input{width:auto}
+.scroll{overflow-x:auto}
+.why{font-size:.78rem;color:#4b5563;margin:2px 0 8px}
+main.auth-main{max-width:100%;padding:0}
+.auth-split{display:grid;grid-template-columns:1fr 1fr;min-height:calc(100vh - 62px)}
+.auth-form{display:flex;align-items:center;justify-content:center;padding:32px 5vw;background:var(--bg)}
+.auth-form .card{width:100%;max-width:440px;padding:26px;margin:0}
+.auth-video{position:relative;overflow:hidden;background:#0f172a;color:#fff;display:flex;align-items:flex-end}
+.auth-video video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.auth-video::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(15,23,42,.1),rgba(15,23,42,.78))}
+.auth-video .cap{position:relative;z-index:1;padding:40px}.auth-video .cap b{font-size:2rem;display:block}.auth-video .cap span{opacity:.9}
+@media(max-width:820px){.auth-split{grid-template-columns:1fr}.auth-video{min-height:210px;order:-1}.auth-video .cap{padding:20px}}
+</style>
+</head>
+<body>
+  <header>
+    <a href="#/" class="logo"><b>i</b>inbook</a>
+    <nav id="nav"></nav>
+  </header>
+  <main id="app"></main>
+  <footer id="foot" class="fg-footer"></footer>
+  <script>
+const T = {
+  ar: {
+    home: "الرئيسية", hotels: "الفنادق", askNav: "المساعد الذكي", login: "تسجيل الدخول", register: "حساب جديد", logout: "خروج", wallet: "محفظتي", bookings: "حجوزاتي",
+    owner: "لوحة الفندق", admin: "الأدمن", pts: "نقطة", night: "ليلة", perNight: "لليلة", from: "من",
+    heroTitle2: "InBook", asstTitle: "AI Assistant — مساعد inbook", asstIntro: "اوصف الفندق اللي نفسك فيه بكلامك العادي وأنا أرشّحلك أنسب الفنادق في مصر.", asstHi: "أهلاً! أنا مساعد inbook الذكي. قولّي عايز فندق إزاي (المدينة، الميزانية، النجوم، المرافق...) وهجيبلك أنسب اختيار.", recs: "فنادق مختارة", typing: "جاري البحث...", contactT: "تواصل معنا", contactTg: "تليجرام",
+    heroTitle: "احجز فندقك في مصر بعمولة عادلة وذكاء اصطناعي", heroSub: "اكتب اللي تدوّر عليه بالعربي أو الإنجليزي وهنفهمك فوراً.",
+    cardBookT: "سجّل دخولك للحجز", cardBookD: "احجز إقامتك بالنقاط وبأقل عمولة في مصر",
+    cardDashT: "لوحة تحكم الفنادق والمحفظة", cardDashD: "إدارة حجوزاتك، محفظة النقاط، أو إضافة فندقك",
+    probTag: "لماذا inbook؟", probTitle: "حلول حقيقية لمشاكل حجز الفنادق في مصر", probDesc: "عمولات الحجز التقليدية بتوصل لـ 15%–25% وبتغلي السعر على العميل والفندق. في inbook العمولة 10% فقط (5% على العميل + 5% على الفندق) مع نظام نقاط واضح ومساعد ذكي يرشّحلك الأنسب من آلاف التقييمات.", probBtn: "استكشف الفنادق",
+    aboutTitle: "عن inbook", aboutDesc: "منصة مصرية ذكية لحجز الفنادق تعتمد على الذكاء الاصطناعي وتحليل تقييمات النزلاء لترشيح الفندق الأنسب لاحتياجاتك وميزانيتك بكل شفافية.",
+    chatPh: "مثال: فندق عائلي في الغردقة فيه مسبح وميزانية 600 نقطة", ask: "إرسال", search: "بحث",
+    city: "المدينة", allCities: "كل المدن", name: "اسم الفندق", stars: "النجوم (على الأقل)", rating: "التقييم (على الأقل)", any: "أي",
+    maxPts: "أقصى سعر لليلة (نقطة)", amenities: "المرافق", sort: "الترتيب", sPrice: "الأرخص أولاً", sRating: "الأعلى تقييماً",
+    sDist: "الأقرب للمركز", sRev: "الأكثر تقييمات", clear: "مسح الفلاتر", results: "نتيجة", noResults: "لا توجد نتائج، جرّب تخفيف الفلاتر.",
+    prev: "السابق", next: "التالي", noPrice: "السعر عند الطلب", topRated: "الأعلى تقييماً", popular: "مدن مشهورة",
+    onBooking: "على Booking", approx: "≈", egp: "جنيه", save: "وفّرت", managed: "فندق موثّق", reviews: "تقييم", km: "كم من المركز",
+    desc: "الوصف", similar: "الفنادق المشابهة", showSimilar: "عرض الفنادق المشابهة", also: "ناس حجزوا هنا حجزوا هناك كمان", map: "الخريطة", openMap: "افتح في خرائط جوجل", dirs: "الاتجاهات",
+    bookNow: "احجز الآن", checkIn: "الوصول", checkOut: "المغادرة", guests: "عدد الضيوف", guestName: "اسم الضيف", guestPhone: "تليفون الضيف",
+    room: "نوع الغرفة", subtotal: "سعر الإقامة", custFee: "رسوم خدمة", total: "إجمالي ما تدفعه", send: "إرسال طلب الحجز",
+    loginToBook: "سجّل دخولك كعميل لتحجز", bookOk: "تم إرسال طلبك وحُجزت نقاطك. هتتخصم بعد تأكيد الفندق.", holdNote: "النقاط تُحجز الآن وتُخصم بعد تأكيد الفندق (أو تُرجع لو رُفض).",
+    email: "البريد الإلكتروني", password: "كلمة السر (8 أحرف على الأقل)", fullName: "الاسم", phone: "التليفون", iAm: "أنا", customer: "عميل", ownerRole: "صاحب فندق",
+    haveNo: "ليس لديك حساب؟", haveAcc: "عندك حساب؟", demoNote: "حسابات تجريبية: customer1@inbook.test و owner1@inbook.test",
+    walletTitle: "محفظة النقاط الخاصة بك (inbook Wallet)", balance: "الرصيد الكلي", held: "المحجوز", available: "الرصيد المتاح", packages: "اختر باقة شحن النقاط", buy: "شحن الباقة", pending: "بانتظار تأكيد الأدمن", log: "سجل الحركات",
+    kind: "النوع", points: "النقاط", note: "ملاحظة", date: "التاريخ", topupDone: "تم إرسال طلب الشحن. بعد تأكيد الأدمن لاستلام التحويل تدخل النقاط.", topupNow: "تم شحن النقاط.",
+    status: "الحالة", hotel: "الفندق", guest: "الضيف", dates: "التواريخ", cancel: "إلغاء", confirm: "تأكيد", reject: "رفض", noBookings: "لا توجد حجوزات بعد.",
+    PENDING: "بانتظار التأكيد", CONFIRMED: "مؤكد", REJECTED: "مرفوض", CANCELLED: "ملغي", EXPIRED: "منتهي",
+    TOPUP: "شحن", HOLD: "حجز", RELEASE: "إرجاع", CAPTURE: "خصم فعلي",
+    earned: "الأرباح المؤكدة", totalBookings: "إجمالي الحجوزات", youGet: "مستحقات الفندق", myHotels: "فنادقي", addHotel: "إضافة فندق", editHotel: "تعديل الفندق", save2: "حفظ", saved: "تم الحفظ",
+    stars2: "النجوم", priceNight: "سعر الليلة (نقطة)", roomType: "نوع الغرفة", amenCsv: "المرافق (افصل بفاصلة)", descr: "وصف الفندق", pickImg: "اختر صورة",
+    requests: "جدول الحجوزات الأخيرة", edit: "تعديل", noHotels: "لم تضف فنادق بعد.", revenue: "أرباح المنصة (10%)", users: "مستخدمين", topups: "طلبات الشحن",
+    allBookings: "كل الحجوزات", customerName: "العميل", package: "الباقة", usd: "دولار", empty: "لا يوجد شيء هنا.",
+    footer: "inbook — عمولة عادلة 10% (5% على العميل + 5% على الفندق). النقطة = 0.20$ = 10 جنيه.",
+    loading: "جاري التحميل...", chatNo: "اكتب وصفاً أولاً", fail: "حصل خطأ، حاول تاني",
+  },
+  en: {
+    home: "Home", hotels: "Hotels", askNav: "Ask AI Assistant", login: "Sign in", register: "Register", logout: "Sign out", wallet: "My wallet", bookings: "My bookings",
+    owner: "Hotel panel", admin: "Admin", pts: "pts", night: "night", perNight: "per night", from: "from",
+    heroTitle2: "InBook", asstTitle: "AI Assistant", asstIntro: "Describe the hotel you want in plain words and I will recommend the best fits in Egypt.", asstHi: "Hello! I am the AI assistant for inbook. I can help you find any hotel service you might need. Just let me know what you are looking for, and I will find the best option for you.", recs: "Featured Hotels", typing: "typing...", contactT: "Contact us", contactTg: "Telegram",
+    heroTitle: "Book your Egypt hotel with a fair commission", heroSub: "Describe what you want in Arabic or English and we will understand.",
+    cardBookT: "Sign in to book", cardBookD: "Book hotels with points and fair 10% total commission",
+    cardDashT: "Sign in to manage your dashboards", cardDashD: "Manage your wallet, bookings, or hotel listings",
+    probTag: "Why inbook?", probTitle: "Solving hotel booking problems in Egypt", probDesc: "Traditional booking platforms charge 15%–25% commission. inbook keeps fees at just 10% (5% customer + 5% hotel) with transparent point pricing and AI-powered recommendations.", probBtn: "Show the solution",
+    aboutTitle: "About us", aboutDesc: "inbook is an AI-driven hotel booking platform in Egypt analyzing thousands of real guest reviews to match you with the best stay.",
+    chatPh: "Example: family hotel in Hurghada with a pool, budget 600 points", ask: "Send", search: "Search",
+    city: "City", allCities: "All cities", name: "Hotel name", stars: "Stars (at least)", rating: "Rating (at least)", any: "Any",
+    maxPts: "Max price per night (points)", amenities: "Amenities", sort: "Sort by", sPrice: "Cheapest first", sRating: "Top rated",
+    sDist: "Closest to center", sRev: "Most reviewed", clear: "Clear filters", results: "results", noResults: "No results, try fewer filters.",
+    prev: "Previous", next: "Next", noPrice: "Price on request", topRated: "Top rated", popular: "Popular cities",
+    onBooking: "on Booking", approx: "≈", egp: "EGP", save: "You save", managed: "Verified hotel", reviews: "reviews", km: "km from center",
+    desc: "Description", similar: "Similar hotels", showSimilar: "Show similar hotels", also: "People who booked here also booked there", map: "Map", openMap: "Open in Google Maps", dirs: "Directions",
+    bookNow: "Book now", checkIn: "Check-in", checkOut: "Check-out", guests: "Guests", guestName: "Guest name", guestPhone: "Guest phone",
+    room: "Room type", subtotal: "Stay price", custFee: "Service fee", total: "Total you pay", send: "Send booking request",
+    loginToBook: "Sign in as a customer to book", bookOk: "Request sent and your points are held. They are charged after the hotel confirms.", holdNote: "Points are held now and charged only after the hotel confirms (or returned if rejected).",
+    email: "Email", password: "Password (min 8 characters)", fullName: "Name", phone: "Phone", iAm: "I am a", customer: "Customer", ownerRole: "Hotel owner",
+    haveNo: "No account?", haveAcc: "Have an account?", demoNote: "Demo accounts: customer1@inbook.test and owner1@inbook.test",
+    walletTitle: "Your Points Wallet (inbook Wallet)", balance: "Total Balance", held: "Held", available: "Available Balance", packages: "Choose a Top-up Package", buy: "Top up", pending: "Waiting for admin", log: "Wallet history",
+    kind: "Type", points: "Points", note: "Note", date: "Date", topupDone: "Top-up request sent. Points arrive after the admin confirms the transfer.", topupNow: "Points added.",
+    status: "Status", hotel: "Hotel", guest: "Guest", dates: "Dates", cancel: "Cancel", confirm: "Confirm", reject: "Reject", noBookings: "No bookings yet.",
+    PENDING: "Pending", CONFIRMED: "Confirmed", REJECTED: "Rejected", CANCELLED: "Cancelled", EXPIRED: "Expired",
+    TOPUP: "Top-up", HOLD: "Hold", RELEASE: "Release", CAPTURE: "Charged",
+    earned: "Confirmed Earnings", totalBookings: "Total Bookings", youGet: "Hotel Gets", myHotels: "My hotels", addHotel: "Add a hotel", editHotel: "Edit hotel", save2: "Save", saved: "Saved",
+    stars2: "Stars", priceNight: "Price per night (points)", roomType: "Room type", amenCsv: "Amenities (comma separated)", descr: "Hotel description", pickImg: "Pick an image",
+    requests: "Recent Bookings", edit: "Edit", noHotels: "You have not added hotels yet.", revenue: "Platform revenue (10%)", users: "users", topups: "Top-up requests",
+    allBookings: "All bookings", customerName: "Customer", package: "Package", usd: "USD", empty: "Nothing here.",
+    footer: "inbook — fair 10% commission (5% customer + 5% hotel). 1 point = $0.20 = 10 EGP.",
+    loading: "Loading...", chatNo: "Write a description first", fail: "Something went wrong, try again",
+  },
+};
+
+Object.assign(T.ar, {
+  favorite: "أضف للمفضلة", favorites: "المفضلة", noFavs: "لسه ما عملتش لايك لأي فندق. اضغط على القلب ♡ في أي فندق عشان يتحفظ هنا.",
+  rate: "قيّم الفندق", editReview: "عدّل تقييمك", rateAfter: "تقدر تقيّم بعد المغادرة", rateTitle: "رأيك في الفندق", yourRating: "تقييمك (من 1 إلى 5 نجوم)", comment: "تعليقك (اختياري)", saveReview: "حفظ التقييم", thanksReview: "شكراً على رأيك!",
+  reviewsTitle: "آراء العملاء", noReviews: "لسه مفيش آراء من عملاء حجزوا هنا.", pickStars: "اختار عدد النجوم",
+  payTitle: "طريقة الدفع", payAmount: "المبلغ المطلوب تحويله", payRef: "رقم عملية التحويل (أو آخر 4 أرقام من رقم المحفظة اللي حوّلت منها)", paySend: "تم التحويل، ابعت الطلب", noMethods: "طرق الدفع لسه مش مفعّلة. تواصل معنا وهنساعدك.", copy: "نسخ", copied: "تم النسخ", payHow: "حوّل المبلغ على الرقم ده، وبعدين اكتب رقم العملية تحت. بعد ما نتأكد من التحويل النقاط بتدخل حسابك.", close: "إغلاق",
+  tabOverview: "نظرة عامة", tabUsers: "المستخدمين", tabAdmins: "الأدمنز والصلاحيات", tabPayments: "إعدادات الدفع",
+  searchUsers: "ابحث بالاسم أو الإيميل أو التليفون", allRoles: "كل الأدوار", CUSTOMER: "عميل", OWNER: "صاحب فندق", ADMIN: "أدمن", manage: "إدارة", bookingsCount: "حجوزات", hotelsCount: "فنادق", joined: "انضم",
+  GIFT: "هدية", ADJUST: "تعديل", typeGift: "هدية (زيادة)", typeAdj: "تعديل (زيادة أو خصم، بالسالب للخصم)", pointsAmt: "عدد النقاط", noteLbl: "ملاحظة", apply: "تنفيذ", pointsDone: "تم. الرصيد الجديد:",
+  block: "إيقاف الحساب", unblock: "إلغاء الإيقاف", blockedTag: "موقوف", changeRole: "تغيير الدور", setPassword: "كلمة سر جديدة (8 أحرف)", savePw: "حفظ كلمة السر", userDetails: "بيانات المستخدم", walletLog: "سجل المحفظة", userBookings: "حجوزاته", userTopups: "طلبات شحنه", userHotels: "فنادقه",
+  addAdmin: "إضافة أدمن", adminEmail: "إيميل الأدمن", adminName: "الاسم (لو الحساب جديد)", adminPass: "كلمة السر (لو الحساب جديد، 8 أحرف)", adminHint: "لو الإيميل مسجّل بالفعل بيتحوّل لأدمن بالصلاحيات اللي تختارها.", permsLbl: "الصلاحيات", savePerms: "حفظ الصلاحيات", removeAdmin: "شيل الأدمن", mainAdmin: "الأدمن الرئيسي (كل الصلاحيات)",
+  perm_topups: "تأكيد الشحن", perm_bookings: "قرارات الحجوزات", perm_points: "تعديل النقاط والهدايا", perm_payments: "إعدادات الدفع", perm_hotels: "إدارة الفنادق", perm_users: "إدارة المستخدمين", perm_admins: "إدارة الأدمنز",
+  orangeNo: "رقم أورانج كاش", vodafoneNo: "رقم فودافون كاش", intlName: "اسم المحفظة الدولية (مثلاً PayPal)", intlDetails: "بيانات المحفظة الدولية (إيميل أو رابط أو عنوان)", payHint: "أي خانة فاضية = الطريقة دي مش بتظهر للعميل.",
+  noOwner: "فندق مستورد (من غير صاحب)", method: "الطريقة", reference: "رقم العملية", delHotel: "مسح الفندق", confirmDel: "تمسح الفندق ده؟", purgeInfo: "فنادق الأونرز", ownerHotelsOf: "من",
+  heroVideoCap: "احجز فندقك في مصر بعمولة عادلة", noPw: "اكتب كلمة السر", done: "تم",
+});
+Object.assign(T.en, {
+  favorite: "Add to favorites", favorites: "Favorites", noFavs: "You have not liked any hotel yet. Tap the heart ♡ on a hotel to save it here.",
+  rate: "Rate hotel", editReview: "Edit your review", rateAfter: "You can rate after check-out", rateTitle: "Your opinion of the hotel", yourRating: "Your rating (1 to 5 stars)", comment: "Your comment (optional)", saveReview: "Save review", thanksReview: "Thanks for your feedback!",
+  reviewsTitle: "Guest reviews", noReviews: "No reviews yet from guests who booked here.", pickStars: "Pick the number of stars",
+  payTitle: "Payment method", payAmount: "Amount to transfer", payRef: "Transfer reference (or the last 4 digits of the wallet you sent from)", paySend: "I transferred, send request", noMethods: "Payment methods are not active yet. Contact us and we will help.", copy: "Copy", copied: "Copied", payHow: "Transfer the amount to the details below, then enter the transfer reference. Points arrive after we verify the transfer.", close: "Close",
+  tabOverview: "Overview", tabUsers: "Users", tabAdmins: "Admins & permissions", tabPayments: "Payment settings",
+  searchUsers: "Search by name, email or phone", allRoles: "All roles", CUSTOMER: "Customer", OWNER: "Hotel owner", ADMIN: "Admin", manage: "Manage", bookingsCount: "bookings", hotelsCount: "hotels", joined: "Joined",
+  GIFT: "Gift", ADJUST: "Adjustment", typeGift: "Gift (add)", typeAdj: "Adjustment (add or deduct, negative to deduct)", pointsAmt: "Points", noteLbl: "Note", apply: "Apply", pointsDone: "Done. New balance:",
+  block: "Block account", unblock: "Unblock", blockedTag: "Blocked", changeRole: "Change role", setPassword: "New password (8 chars)", savePw: "Save password", userDetails: "User details", walletLog: "Wallet history", userBookings: "Bookings", userTopups: "Top-ups", userHotels: "Hotels",
+  addAdmin: "Add an admin", adminEmail: "Admin email", adminName: "Name (if the account is new)", adminPass: "Password (if the account is new, 8 chars)", adminHint: "If the email is already registered it becomes an admin with the permissions you choose.", permsLbl: "Permissions", savePerms: "Save permissions", removeAdmin: "Remove admin", mainAdmin: "Main admin (all permissions)",
+  perm_topups: "Confirm top-ups", perm_bookings: "Booking decisions", perm_points: "Adjust points & gifts", perm_payments: "Payment settings", perm_hotels: "Manage hotels", perm_users: "Manage users", perm_admins: "Manage admins",
+  orangeNo: "Orange Cash number", vodafoneNo: "Vodafone Cash number", intlName: "International wallet name (e.g. PayPal)", intlDetails: "International wallet details (email, link or address)", payHint: "An empty field means that method is hidden from customers.",
+  noOwner: "Imported hotel (no owner)", method: "Method", reference: "Reference", delHotel: "Delete hotel", confirmDel: "Delete this hotel?", purgeInfo: "Owner hotels", ownerHotelsOf: "of",
+  heroVideoCap: "Book your Egypt hotel with a fair commission", noPw: "Enter a password", done: "Done",
+});
+
+let lang = localStorage.getItem("inbook_lang") || "ar";
+const t = (key) => T[lang][key] ?? T.en[key] ?? key;
+
+const app = document.querySelector("#app");
+let session = JSON.parse(localStorage.getItem("inbook_session") || "null");
+let meta = null;
+let liked = new Set(), likedFor = null;                    // فنادق المفضلة للمستخدم الحالي
+const heartBtn = (id, inline) => `<span class="heart ${liked.has(id) ? "on" : ""} ${inline ? "inl" : ""}" data-like="${id}" role="button" title="${esc(t("favorite"))}">${liked.has(id) ? "♥" : "♡"}</span>`;
+async function loadLiked() { try { liked = new Set(await api("/favorites/ids")); } catch { liked = new Set(); } likedFor = session?.token || null; }
+document.addEventListener("click", async (e) => {
+  const el = e.target.closest("[data-like]");
+  if (!el) return;
+  e.preventDefault(); e.stopPropagation();
+  if (!session) { location.hash = "#/login"; return; }
+  const id = +el.dataset.like;
+  try {
+    const r = await api("/favorites/" + id, { method: "POST" });
+    r.liked ? liked.add(id) : liked.delete(id);
+    document.querySelectorAll(`[data-like="${id}"]`).forEach((x) => { x.classList.toggle("on", r.liked); x.textContent = r.liked ? "♥" : "♡"; });
+    if ((location.hash || "").startsWith("#/favorites") && !r.liked) route();
+  } catch {}
+}, true);
+function modal(html, onClose) {
+  const back = document.createElement("div"); back.className = "mback"; back.innerHTML = `<div class="mbox">${html}</div>`;
+  const close = () => { back.remove(); onClose?.(); };
+  back.onclick = (e) => { if (e.target === back) close(); };
+  document.body.appendChild(back);
+  return { box: back.querySelector(".mbox"), close };
+}
+const $ = (s) => document.querySelector(s);
+
+const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const num = (n) => Number(n).toLocaleString(lang === "ar" ? "ar-EG" : "en-US");
+const fdate = (v) => `<span class="ltr">${esc(v)}</span>`;
+const cityName = (en) => (lang === "ar" ? meta?.cities.find((c) => c.name === en)?.ar : null) || en;
+const money = (p) => `<i>●</i> ${num(p)} ${t("pts")}`;
+
+async function api(path, { method = "GET", data } = {}) {
+  const headers = { "Content-Type": "application/json", "X-Lang": lang };
+  if (session) headers.Authorization = "Bearer " + session.token;
+  const res = await fetch("/api" + path, { method, headers, body: data ? JSON.stringify(data) : undefined });
+  const json = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    if (res.status === 401 && session) logout(false);
+    throw new Error(json.error || t("fail"));
+  }
+  return json;
+}
+
+function setSession(s) {
+  session = s;
+  if (!s) { liked = new Set(); likedFor = null; }
+  s ? localStorage.setItem("inbook_session", JSON.stringify(s)) : localStorage.removeItem("inbook_session");
+  renderNav();
+}
+function logout(go = true) { setSession(null); if (go) location.hash = "#/"; }
+async function refreshMe() {
+  if (!session) return;
+  try { setSession({ ...session, user: await api("/me") }); } catch {}
+}
+const show = (el, text, bad) => { el.innerHTML = `<div class="msg ${bad ? "bad" : ""}">${esc(text)}</div>`; };
+
+function renderNav() {
+  const u = session?.user;
+  const cur = (location.hash || "#/").slice(1).split("?")[0];
+  const links = [
+    `<a href="#/" class="${cur === "/" ? "active" : ""}">${t("home")}</a>`,
+    `<a href="#/hotels" class="${cur === "/hotels" ? "active" : ""}">${t("hotels")}</a>`,
+    `<button id="openAiNav">${t("askNav")}</button>`
+  ];
+  if (!u) links.push(`<a href="#/login" class="${cur === "/login" ? "active" : ""}">${t("login")}</a>`, `<a href="#/register" class="${cur === "/register" ? "active" : ""}">${t("register")}</a>`);
+  if (u) links.push(`<a href="#/favorites" class="${cur === "/favorites" ? "active" : ""}">♥ ${t("favorites")}</a>`);
+  if (u?.role === "CUSTOMER") links.push(`<a href="#/bookings" class="${cur === "/bookings" ? "active" : ""}">${t("bookings")}</a>`, `<a href="#/wallet" class="pts">${num(u.available)} ${t("pts")}</a>`);
+  if (u?.role === "OWNER") links.push(`<a href="#/owner" class="${cur === "/owner" ? "active" : ""}">${t("owner")}</a>`);
+  if (u?.role === "ADMIN") links.push(`<a href="#/admin" class="${cur === "/admin" ? "active" : ""}">${t("admin")}</a>`);
+  if (u) links.push(`<button id="out">${t("logout")} (${esc(u.name)})</button>`);
+  links.push(`<button id="lang">🌐 ${lang === "ar" ? "EN" : "عربي"}</button>`);
+  $("#nav").innerHTML = links.join("");
+  $("#lang").onclick = () => { lang = lang === "ar" ? "en" : "ar"; localStorage.setItem("inbook_lang", lang); setLang(); route(); };
+  $("#openAiNav").onclick = () => openAiModal();
+  if (u) $("#out").onclick = () => logout();
+}
+
+function renderFooter() {
+  $("#foot").innerHTML = `<div class="fg-fgrid">
+    <div><h4>${t("login")}</h4><a href="#/login">${t("login")}</a><a href="#/register">${t("register")}</a><a href="#/wallet">${t("wallet")}</a></div>
+    <div><h4>${t("contactT")}</h4><a href="https://t.me/+201220809039" target="_blank" rel="noopener">Telegram: 01220809039</a><a href="https://wa.me/201220809039" target="_blank" rel="noopener">WhatsApp: 01220809039</a></div>
+    <div><h4>${t("hotels")}</h4><a href="#/hotels">${t("hotels")}</a><a href="#/bookings">${t("bookings")}</a><a href="#/owner">${t("owner")}</a></div>
+    <div><h4>${t("aboutTitle")}</h4><a href="#/">inbook Egypt</a><a href="#/hotels">${t("probBtn")}</a></div>
+  </div><div class="fg-fbot">${t("footer")}</div>`;
+}
+
+function setLang() {
+  document.documentElement.lang = lang;
+  document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
+  renderFooter();
+  renderNav();
+}
+
+function hotelCard(h) {
+  const price = h.price_points ? `${money(h.price_points)} <span class="muted">/ ${t("night")}</span>` : t("noPrice");
+  const rating = h.rating ? ` · <span class="gold">★</span> ${h.rating}` : "";
+  const star = h.stars ? "★".repeat(h.stars) : "";
+  return `<a class="hotel" href="#/hotel/${h.id}">${heartBtn(h.id)}<img src="/img/${esc(h.image)}" alt="" loading="lazy"><div class="b">
+    <h3>${esc(h.name)}</h3><div class="muted">${esc(cityName(h.city))} <span class="gold">${star}</span>${rating}${h.owner_managed ? ` · <span class="ok-t">✔ ${t("managed")}</span>` : ""}</div>
+    <div class="price">${price}</div><div>${h.amenities.slice(0,4).map((a) => `<span class="tag">${esc(a)}</span>`).join("")}</div></div></a>`;
+}
+
+function hotelRowCard(h) {
+  const price = h.price_points ? `${num(h.price_points)} ${t("pts")}` : t("noPrice");
+  const egp = h.price_points ? `<div class="muted">${t("approx")} ${num(h.price_points * meta.egp_per_point)} ${t("egp")} / ${t("night")}</div>` : "";
+  const star = h.stars ? `<span class="gold">${"★".repeat(h.stars)}</span>` : "";
+  const rating = h.rating ? ` · <b>${h.rating}</b> (${num(h.rating_count)} ${t("reviews")})` : "";
+  return `<div class="hrow">${heartBtn(h.id)}
+    <a href="#/hotel/${h.id}"><img src="/img/${esc(h.image)}" alt="" loading="lazy"></a>
+    <div class="hinfo">
+      <h3><a href="#/hotel/${h.id}" style="text-decoration:none">${esc(h.name)}</a> ${star}</h3>
+      <div class="muted">📍 ${esc(cityName(h.city))}${h.distance_km != null ? ` · ${h.distance_km} ${t("km")}` : ""}${rating}</div>
+      <div>${h.amenities.map((a) => `<span class="tag">${esc(a)}</span>`).join("")}</div>
+    </div>
+    <div class="hact">
+      <div class="price" style="font-size:1.25rem;color:var(--blue)">${price}</div>
+      ${egp}
+      <a class="btn sm" href="#/hotel/${h.id}" style="width:100%">${t("bookNow")}</a>
+      <button class="btn sec sm" data-sim="${h.id}" style="width:100%">${t("showSimilar")}</button>
+    </div>
+  </div>`;
+}
+
+const grid = (list) => `<div class="grid">${list.map(hotelCard).join("")}</div>`;
+const badge = (s) => `<span class="st ${s}">${t(s)}</span>`;
+function guard(...roles) {
+  if (!session || (roles.length && !roles.includes(session.user.role))) { location.hash = "#/login"; return false; }
+  return true;
+}
+const options = (list, current, blank) => `<option value="">${blank}</option>` + list.map(([v, l]) => `<option value="${esc(v)}" ${String(current) === String(v) ? "selected" : ""}>${esc(l)}</option>`).join("");
+
+// ---------- الصفحة الرئيسية (تصميم Figma) ----------
+async function home() {
+  app.className = "home-main";
+  const top = await api("/hotels?sort=rating&min_stars=4&max_points=2000");
+  app.innerHTML = `
+    <section class="fg-hero">
+      <video id="heroVid" autoplay muted playsinline preload="auto" src="/video/showcase1.mp4"></video>
+      <div class="fg-hero-in">
+        <h1>${t("heroTitle2")}</h1>
+        <p>${t("heroTitle")}</p>
+        <button class="fg-hero-btn" id="heroAskBtn">${t("askNav")}</button>
+      </div>
+    </section>
+    <div class="fg-wrap">
+      <div class="fg-action-cards">
+        <a href="#/login" class="fg-acard"><div><h3>${t("cardBookT")}</h3><p>${t("cardBookD")}</p></div><span class="arr">${lang === "ar" ? "←" : "→"}</span></a>
+        <a href="${session?.user?.role === "OWNER" ? "#/owner" : "#/wallet"}" class="fg-acard"><div><h3>${t("cardDashT")}</h3><p>${t("cardDashD")}</p></div><span class="arr">${lang === "ar" ? "←" : "→"}</span></a>
+      </div>
+      <section class="fg-split">
+        <img src="/img/h9.jpg" alt="Egypt hotels">
+        <div>
+          <span class="fg-badge">${t("probTag")}</span>
+          <h2>${t("probTitle")}</h2>
+          <p>${t("probDesc")}</p>
+          <a href="#/hotels" class="btn sec">${t("probBtn")}</a>
+        </div>
+      </section>
+      <section style="margin-bottom:44px">
+        <div class="row" style="justify-content:space-between;margin-bottom:14px">
+          <h2 style="margin:0">${t("recs")}</h2>
+          <a href="#/hotels" class="btn sec sm">${t("hotels")}</a>
+        </div>
+        ${grid(top.hotels.slice(0, 6))}
+      </section>
+      <section class="fg-about">
+        <img src="/img/h11.jpg" alt="About inbook">
+        <div class="fg-about-in">
+          <h2>${t("aboutTitle")}</h2>
+          <p>${t("aboutDesc")}</p>
+        </div>
+      </section>
+    </div>`;
+  $("#heroAskBtn").onclick = () => openAiModal();
+  // فيديو الهيرو: 3 فيديوهات ورا بعض
+  const hv = $("#heroVid"), vids = ["/video/showcase1.mp4", "/video/showcase2.mp4", "/video/showcase3.mp4"];
+  let vi = 0;
+  const nextVid = () => { if (!hv.isConnected) return; vi = (vi + 1) % vids.length; hv.style.opacity = 0; setTimeout(() => { hv.src = vids[vi]; hv.play().catch(() => {}); hv.style.opacity = 1; }, 500); };
+  hv.style.transition = "opacity .5s";
+  hv.addEventListener("ended", nextVid);
+  hv.addEventListener("error", nextVid);
+}
+
+// ---------- مودال الفنادق المشابهة ----------
+async function showSimilarModal(hotelId) {
+  let m = $("#simModalBox");
+  if (!m) { m = document.createElement("div"); m.id = "simModalBox"; document.body.appendChild(m); }
+  m.innerHTML = `<div class="fbackdrop" id="simBack"><div class="sim-modal"><div class="sim-head"><b>${t("similar")}</b><button class="btn sec sm" id="simClose">✕</button></div><div class="sim-body"><p class="muted">${t("loading")}</p></div></div></div>`;
+  const close = () => { m.innerHTML = ""; };
+  $("#simClose").onclick = close;
+  $("#simBack").onclick = (e) => { if (e.target.id === "simBack") close(); };
+  try {
+    const h = await api("/hotels/" + hotelId);
+    const body = m.querySelector(".sim-body");
+    body.innerHTML = h.similar.length ? h.similar.map((s) => `
+      <div class="sim-item">
+        <img src="/img/${esc(s.image)}" alt="">
+        <div style="flex:1">
+          <div style="font-weight:700">${esc(s.name)}</div>
+          <div class="muted">${esc(cityName(s.city))} ${s.rating ? `· ★ ${s.rating}` : ""}</div>
+        </div>
+        <div style="text-align:end">
+          <div style="font-weight:800;color:var(--blue);margin-bottom:4px">${s.price_points ? num(s.price_points) + " " + t("pts") : t("noPrice")}</div>
+          <a class="btn sm" href="#/hotel/${s.id}" onclick="document.getElementById('simModalBox').innerHTML=''">${t("bookNow")}</a>
+        </div>
+      </div>`).join("") : `<p class="muted">${t("empty")}</p>`;
+  } catch (e) { m.querySelector(".sim-body").innerHTML = `<div class="msg bad">${esc(e.message)}</div>`; }
+}
+
+// ---------- نتائج البحث بالفلاتر ----------
+async function hotels(params) {
+  app.className = "";
+  const q = Object.fromEntries(params);
+  const amen = new Set(params.getAll("amenity"));
+  const data = await api("/hotels?" + params.toString());
+  const page = data.page;
+  const go = (mutate) => { const p = new URLSearchParams(params); mutate(p); location.hash = "#/hotels?" + p.toString(); };
+  const sel = (id, key, list, blank) => `<label>${t(id)}<select data-k="${key}">${options(list, q[key] ?? "", blank)}</select></label>`;
+  app.innerHTML = `<div class="layout"><aside class="card" id="filters">
+      ${sel("city", "city", meta.cities.map((c) => [c.name, `${lang === "ar" ? c.ar : c.name} (${c.count})`]), t("allCities"))}
+      <label>${t("name")}<input data-k="q" value="${esc(q.q || "")}"></label>
+      ${sel("stars", "min_stars", [5, 4, 3, 2].map((n) => [n, n + "+"]), t("any"))}
+      ${sel("rating", "min_rating", [9, 8, 7, 6].map((n) => [n, n + "+"]), t("any"))}
+      <label>${t("maxPts")}<input data-k="max_points" type="number" min="1" value="${esc(q.max_points || "")}"></label>
+      <div class="muted" style="margin-top:8px">${t("amenities")}</div>
+      <div class="chips">${meta.amenities.map((a) => `<span class="chip ${amen.has(a.key) ? "on" : ""}" data-a="${esc(a.key)}">${esc(lang === "ar" ? a.ar : a.en)}</span>`).join("")}</div>
+      <p><a href="#/hotels" class="btn sec sm">${t("clear")}</a></p></aside>
+    <section><div class="row" style="justify-content:space-between;margin-bottom:12px"><b>${num(data.total)} ${t("results")}</b>
+      <label style="flex:none">${t("sort")}<select id="sort">${[["price", "sPrice"], ["rating", "sRating"], ["distance", "sDist"], ["reviews", "sRev"]].map(([v, k]) => `<option value="${v}" ${(q.sort || "price") === v ? "selected" : ""}>${t(k)}</option>`).join("")}</select></label></div>
+      ${data.hotels.length ? `<div class="hlist">${data.hotels.map(hotelRowCard).join("")}</div>` : `<div class="card">${t("noResults")}</div>`}
+      <div class="pager"><button class="btn sec sm" id="prev" ${page <= 1 ? "disabled" : ""}>${t("prev")}</button><span>${page} / ${data.pages}</span>
+      <button class="btn sec sm" id="next" ${page >= data.pages ? "disabled" : ""}>${t("next")}</button></div></section></div>`;
+  document.querySelectorAll("#filters [data-k]").forEach((el) => {
+    el.onchange = () => go((p) => { el.value ? p.set(el.dataset.k, el.value) : p.delete(el.dataset.k); p.delete("page"); });
+  });
+  document.querySelectorAll("#filters [data-a]").forEach((el) => {
+    el.onclick = () => go((p) => { const all = p.getAll("amenity").filter((x) => x !== el.dataset.a); if (!amen.has(el.dataset.a)) all.push(el.dataset.a); p.delete("amenity"); all.forEach((x) => p.append("amenity", x)); p.delete("page"); });
+  });
+  document.querySelectorAll("[data-sim]").forEach((b) => { b.onclick = () => showSimilarModal(b.dataset.sim); });
+  $("#sort").onchange = (e) => go((p) => { p.set("sort", e.target.value); p.delete("page"); });
+  $("#prev").onclick = () => go((p) => p.set("page", page - 1));
+  $("#next").onclick = () => go((p) => p.set("page", page + 1));
+}
+
+// ---------- آراء العملاء + أدوات الأدمن على صفحة الفندق ----------
+async function loadReviews(id) {
+  const box = $("#revs");
+  if (!box) return;
+  try {
+    const r = await api(`/hotels/${id}/reviews`);
+    box.innerHTML = `<h3>${t("reviewsTitle")}${r.count ? ` <span class="gold">${"★".repeat(Math.round(r.avg))}</span> <span class="muted">${r.avg} (${num(r.count)})</span>` : ""}</h3>`
+      + (r.items.map((x) => `<div class="review"><b>${esc(x.name)}</b> <span class="gold">${"★".repeat(x.stars)}</span><span class="muted"> · ${fdate(x.date)}</span>${x.comment ? `<div>${esc(x.comment)}</div>` : ""}</div>`).join("") || `<p class="muted">${t("noReviews")}</p>`);
+  } catch { box.remove(); }
+}
+function adminHotelTools(box, h) {
+  if (session?.user.role !== "ADMIN" || !session.user.perms?.includes("hotels")) return;
+  box.innerHTML += `<hr><button class="btn bad sm" id="delHotel">${t("delHotel")}</button><div id="delRes"></div>`;
+  $("#delHotel").onclick = async () => {
+    if (!confirm(t("confirmDel"))) return;
+    try { await api("/admin/hotels/" + h.id, { method: "DELETE" }); location.hash = "#/hotels"; } catch (e) { show($("#delRes"), e.message, true); }
+  };
+}
+
+// ---------- تفاصيل فندق + الحجز ----------
+async function hotelPage(id) {
+  app.className = "";
+  const h = await api("/hotels/" + id);
+  const saving = h.price_points && h.other_price_egp ? Math.round((1 - (h.price_points * 1.05 * meta.egp_per_point) / h.other_price_egp) * 100) : 0;
+  app.innerHTML = `<div class="two"><div>
+      <img class="hero-img" src="/img/${esc(h.image)}" alt="">
+      <h1>${esc(h.name)}${heartBtn(h.id, true)}</h1>
+      <div class="muted">${esc(cityName(h.city))}${h.address ? " — " + esc(h.address) : ""} <span class="gold">${"★".repeat(h.stars || 0)}</span>
+        ${h.rating ? ` · <span class="gold">★</span> ${h.rating} (${num(h.rating_count)} ${t("reviews")})` : ""}${h.distance_km != null ? ` · ${h.distance_km} ${t("km")}` : ""}
+        ${h.owner_managed ? ` · <span class="ok-t">✔ ${t("managed")}</span>` : ""}</div>
+      <div class="card" style="margin-top:12px"><h3>${t("desc")}</h3><p class="pre">${esc(h.description)}</p>${h.amenities.map((a) => `<span class="tag">${esc(a)}</span>`).join("")}</div>
+      <div class="card"><h3>${t("map")}</h3><iframe src="${esc(h.maps.embed)}" loading="lazy"></iframe>
+        <p><a href="${esc(h.maps.open)}" target="_blank" rel="noopener">${t("openMap")}</a> · <a href="${esc(h.maps.directions)}" target="_blank" rel="noopener">${t("dirs")}</a></p></div>
+      <div class="card" id="revs"></div></div>
+    <div class="card" id="book"></div></div>
+    ${h.similar.length ? `<h2>${t("similar")}</h2>${grid(h.similar)}` : ""}`;
+  loadReviews(id);
+  const box = $("#book");
+  if (!h.price_points) { box.innerHTML = `<h3>${t("noPrice")}</h3>`; adminHotelTools(box, h); return; }
+  box.innerHTML = `<div class="price" style="font-size:1.4rem">${money(h.price_points)} <span class="muted">/ ${t("night")}</span></div>
+    ${h.other_price_egp ? `<div class="muted">${num(h.other_price_egp)} ${t("egp")} ${t("onBooking")}${saving > 0 ? ` — <b class="ok-t">${t("save")} ~${saving}%</b>` : ""}</div>` : ""}
+    <div class="muted">${t("room")}: ${esc(h.room_type)}</div>`;
+  adminHotelTools(box, h);
+  if (session?.user.role !== "CUSTOMER") { box.innerHTML += `<p><a class="btn" href="#/login">${t("loginToBook")}</a></p>`; return; }
+  const today = new Date().toISOString().slice(0, 10);
+  box.innerHTML += `<hr><div class="row"><label>${t("checkIn")}<input type="date" id="ci" min="${today}"></label><label>${t("checkOut")}<input type="date" id="co" min="${today}"></label></div>
+    <div class="row"><label>${t("guests")}<input type="number" id="gs" min="1" max="10" value="2"></label></div>
+    <div class="row"><label>${t("guestName")}<input id="gn" value="${esc(session.user.name)}"></label><label>${t("guestPhone")}<input id="gp"></label></div>
+    <div id="sum" class="muted" style="margin:10px 0"></div><button class="btn" id="go" style="width:100%">${t("send")}</button><div id="res"></div>`;
+  const nights = () => Math.round((new Date($("#co").value) - new Date($("#ci").value)) / 864e5);
+  const preview = () => {
+    const n = nights();
+    if (!(n > 0)) { $("#sum").textContent = ""; return; }
+    const sub = h.price_points * n, fee = Math.floor((sub * meta.fees.customer + 50) / 100);
+    $("#sum").innerHTML = `${t("subtotal")}: ${num(sub)} (${n} ${t("night")})<br>${t("custFee")} ${meta.fees.customer}%: ${num(fee)}<br><b>${t("total")}: ${num(sub + fee)} ${t("pts")}</b><br>${t("holdNote")}`;
+  };
+  $("#ci").onchange = $("#co").onchange = preview;
+  $("#go").onclick = async () => {
+    try {
+      await api("/bookings", { method: "POST", data: { hotel_id: h.id, check_in: $("#ci").value, check_out: $("#co").value, guests: $("#gs").value, guest_name: $("#gn").value, guest_phone: $("#gp").value } });
+      await refreshMe();
+      $("#res").innerHTML = `<div class="msg">${t("bookOk")} <a href="#/bookings">${t("bookings")}</a></div>`;
+    } catch (e) { show($("#res"), e.message, true); }
+  };
+}
+
+// ---------- المفضلة ----------
+async function favoritesPage() {
+  app.className = "";
+  if (!guard()) return;
+  const list = await api("/favorites");
+  app.innerHTML = `<h1>♥ ${t("favorites")}</h1>${list.length ? grid(list) : `<div class="card">${t("noFavs")}</div>`}`;
+}
+
+// ---------- الدخول والتسجيل ----------
+function authPage(isRegister) {
+  app.className = "auth-main";
+  app.innerHTML = `<div class="auth-split">
+    <div class="auth-form"><div class="card"><h2>${t(isRegister ? "register" : "login")}</h2>
+      ${isRegister ? `<label>${t("fullName")}<input id="nm"></label><label>${t("phone")}<input id="ph"></label>
+        <label>${t("iAm")}<select id="role"><option value="CUSTOMER">${t("customer")}</option><option value="OWNER">${t("ownerRole")}</option></select></label>` : ""}
+      <label>${t("email")}<input id="em" type="email"></label><label>${t("password")}<input id="pw" type="password"></label>
+      <p><button class="btn" id="go" style="width:100%">${t(isRegister ? "register" : "login")}</button></p><div id="res"></div>
+      <p class="muted">${isRegister ? t("haveAcc") + ` <a href="#/login">${t("login")}</a>` : t("haveNo") + ` <a href="#/register">${t("register")}</a>`}</p></div></div>
+    <div class="auth-video"><video autoplay muted loop playsinline preload="auto" src="/video/showcase2.mp4"></video>
+      <div class="cap"><b>inbook</b><span>${t("heroVideoCap")}</span></div></div></div>`;
+  const submit = async () => {
+    try {
+      const data = { email: $("#em").value, password: $("#pw").value };
+      if (isRegister) Object.assign(data, { name: $("#nm").value, phone: $("#ph").value, role: $("#role").value });
+      setSession(await api(isRegister ? "/register" : "/login", { method: "POST", data }));
+      const role = session.user.role;
+      location.hash = role === "OWNER" ? "#/owner" : role === "ADMIN" ? "#/admin" : "#/";
+    } catch (e) { show($("#res"), e.message, true); }
+  };
+  $("#go").onclick = submit;
+  $("#pw").onkeydown = (e) => { if (e.key === "Enter") submit(); };
+}
+
+// ---------- محفظة العميل (تصميم Figma) ----------
+async function walletPage() {
+  app.className = "";
+  if (!guard("CUSTOMER")) return;
+  const [w, pm] = await Promise.all([api("/wallet"), api("/payment-methods")]);
+  const u = w.user;
+  const tierColors = ["#CD7F32", "#9CA3AF", "#F59E0B", "#2563EB"];
+  const methodName = (id) => pm.methods.find((m) => m.id === id)?.name || id || "";
+  app.innerHTML = `
+    <h2 style="margin-bottom:14px">${t("walletTitle")}</h2>
+    <div class="wallet-banner">
+      <div style="display:flex;align-items:center;gap:14px">
+        <div class="w-icon">💳</div>
+        <div>
+          <div style="color:#9ca3af;font-size:.88rem">${t("available")}</div>
+          <div class="w-bal">${num(u.available)} ${t("pts")}</div>
+          <div style="color:#d1d5db;font-size:.82rem">${t("approx")} ${num(u.available * meta.egp_per_point)} ${t("egp")} · ${t("balance")}: ${num(u.balance)} · ${t("held")}: ${num(u.held)}</div>
+        </div>
+      </div>
+    </div>
+    <h3>${t("packages")}</h3>
+    <div class="grid">${meta.packages.map((p, idx) => `
+      <div class="card pkg">
+        <div class="tier" style="background:${tierColors[idx % tierColors.length]}">★</div>
+        <div class="muted">${esc(p.id)}</div>
+        <b>${num(p.points)} ${t("pts")}</b>
+        <div class="muted">$${p.usd} · ${num(p.egp)} ${t("egp")}</div>
+        <p style="margin-bottom:0"><button class="btn" style="width:100%" data-p="${p.id}">${t("buy")}</button></p>
+      </div>`).join("")}</div>
+    <div id="res"></div>
+    ${w.topups.length ? `<h3>${t("topups")}</h3><div class="card scroll"><table>${w.topups.map((x) => `<tr><td>${fdate(x.created_at)}</td><td>${num(x.points)} ${t("pts")} ($${x.usd})</td><td class="muted">${esc(methodName(x.method))}${x.reference ? " · " + esc(x.reference) : ""}</td><td>${badge(x.status)}</td></tr>`).join("")}</table></div>` : ""}
+    <h3>${t("log")}</h3><div class="card scroll"><table><tr><th>${t("date")}</th><th>${t("kind")}</th><th>${t("points")}</th><th>${t("note")}</th></tr>
+    ${w.log.map((x) => `<tr><td>${fdate(x.created_at)}</td><td>${t(x.kind)}</td><td>${num(x.points)}</td><td class="muted">${esc(x.note)}</td></tr>`).join("") || `<tr><td colspan="4">${t("empty")}</td></tr>`}</table></div>`;
+  document.querySelectorAll("[data-p]").forEach((b) => b.onclick = () => {
+    const p = meta.packages.find((x) => x.id === b.dataset.p);
+    if (pm.demo) return sendTopup(p.id, null, "");
+    if (!pm.methods.length) return show($("#res"), t("noMethods"), true);
+    payDialog(p, pm.methods);
+  });
+}
+async function sendTopup(pkg, method, reference) {
+  try {
+    const r = await api("/wallet/topup", { method: "POST", data: { package: pkg, method, reference } });
+    await refreshMe(); show($("#res"), t(r.status === "CONFIRMED" ? "topupNow" : "topupDone"));
+    setTimeout(walletPage, 1400); return true;
+  } catch (e) { return e.message; }
+}
+function payDialog(p, methods) {
+  let cur = methods[0];
+  const m = modal("");
+  const draw = () => {
+    const amount = cur.currency === "USD" ? `$${p.usd}` : `${num(p.egp)} ${t("egp")}`;
+    m.box.innerHTML = `<h3>${t("payTitle")} — ${esc(p.id)} (${num(p.points)} ${t("pts")})</h3>
+      ${methods.map((x) => `<label class="pm ${x.id === cur.id ? "on" : ""}" data-m="${x.id}"><b>${esc(x.name)}</b></label>`).join("")}
+      <p class="muted">${t("payHow")}</p>
+      <div class="card" style="background:#f8fafc"><div class="muted">${t("payAmount")}</div><b style="font-size:1.4rem">${amount}</b>
+        <div style="margin-top:8px"><span class="num" style="font-size:1.2rem;font-weight:800;direction:ltr;display:inline-block;white-space:pre-wrap">${esc(cur.details)}</span> <button class="btn sec sm" id="cp">${t("copy")}</button></div></div>
+      <label>${t("payRef")}<input id="ref" maxlength="80"></label>
+      <div id="pres"></div>
+      <p><button class="btn" id="paygo" style="width:100%">${t("paySend")}</button> <button class="btn sec" id="payx" style="width:100%;margin-top:8px">${t("close")}</button></p>`;
+    m.box.querySelectorAll("[data-m]").forEach((el) => el.onclick = () => { cur = methods.find((x) => x.id === el.dataset.m); draw(); });
+    $("#cp").onclick = () => { navigator.clipboard?.writeText(cur.details); $("#cp").textContent = t("copied"); };
+    $("#payx").onclick = m.close;
+    $("#paygo").onclick = async () => {
+      const r = await sendTopup(p.id, cur.id, $("#ref").value);
+      r === true ? m.close() : show($("#pres"), r, true);
+    };
+  };
+  draw();
+}
+
+// ---------- حجوزات العميل ----------
+const adminInfo = (b) => `<div class="muted" style="font-size:.78rem;margin-top:4px;line-height:1.7">📍 ${esc(b.hotel_address || "-")} · ${num(b.hotel_price || 0)} ${t("pts")}/${t("night")}<br>
+  🏨 ${b.owner_name ? `${esc(b.owner_name)} · ${esc(b.owner_phone || "")} · ${esc(b.owner_email || "")}` : t("noOwner")}<br>
+  👤 ${esc(b.customer_name)} · ${esc(b.customer_email)} · ${esc(b.customer_phone || "")}</div>`;
+const reviewCell = (b) => b.review_stars
+  ? `<span class="gold">${"★".repeat(b.review_stars)}</span> <button class="btn sec sm" data-r="${b.id}">${t("editReview")}</button>`
+  : b.can_review ? `<button class="btn sm" data-r="${b.id}">${t("rate")}</button>` : `<span class="muted">${t("rateAfter")}</span>`;
+const bookingRow = (b, actions, kind) => `<tr><td>#${b.id}</td><td><a href="#/hotel/${b.hotel_id}">${esc(b.hotel_name)}</a><div class="muted">${esc(cityName(b.city))}</div>${kind === "admin" ? adminInfo(b) : ""}</td>
+  <td>${fdate(b.check_in)} → ${fdate(b.check_out)}<div class="muted">${b.nights} ${t("night")}</div></td><td>${esc(b.guest_name)}<div class="muted">${esc(b.guest_phone)}</div></td>
+  <td>${kind === "owner" ? num(b.hotel_gets) : num(b.total_paid)}${kind === "admin" ? `<div class="muted">${t("youGet")}: ${num(b.hotel_gets)}</div>` : ""}</td><td>${badge(b.status)}</td>
+  <td>${b.status === "PENDING" ? actions : (kind === "customer" && b.status === "CONFIRMED" ? reviewCell(b) : "")}</td></tr>`;
+const bookingHead = (kind) => `<tr><th>#</th><th>${t("hotel")}</th><th>${t("dates")}</th><th>${t("guest")}</th><th>${kind === "owner" ? t("youGet") : t("total")}</th><th>${t("status")}</th><th></th></tr>`;
+
+function reviewDialog(b, after) {
+  let stars = b.review_stars || 0;
+  const m = modal(`<h3>${t("rateTitle")}: ${esc(b.hotel_name)}</h3><div class="muted">${t("yourRating")}</div>
+    <div class="starpick" id="sp">${[1, 2, 3, 4, 5].map((n) => `<span data-s="${n}" class="${n <= stars ? "on" : ""}">★</span>`).join("")}</div>
+    <label>${t("comment")}<textarea id="rc" maxlength="1000">${esc(b.review_comment || "")}</textarea></label><div id="rres"></div>
+    <p><button class="btn" id="rgo" style="width:100%">${t("saveReview")}</button> <button class="btn sec" id="rx" style="width:100%;margin-top:8px">${t("close")}</button></p>`);
+  m.box.querySelectorAll("[data-s]").forEach((el) => el.onclick = () => { stars = +el.dataset.s; m.box.querySelectorAll("[data-s]").forEach((x) => x.classList.toggle("on", +x.dataset.s <= stars)); });
+  $("#rx").onclick = m.close;
+  $("#rgo").onclick = async () => {
+    if (!stars) return show($("#rres"), t("pickStars"), true);
+    try { await api("/reviews", { method: "POST", data: { booking_id: b.id, stars, comment: $("#rc").value } }); m.close(); after(); }
+    catch (e) { show($("#rres"), e.message, true); }
+  };
+}
+
+async function bookingsPage() {
+  app.className = "";
+  if (!guard("CUSTOMER")) return;
+  const list = await api("/my-bookings");
+  app.innerHTML = `<h1>${t("bookings")}</h1><div class="card scroll"><table>${bookingHead("customer")}${list.map((b) => bookingRow(b, `<button class="btn bad sm" data-c="${b.id}">${t("cancel")}</button>`, "customer")).join("") || `<tr><td colspan="7">${t("noBookings")}</td></tr>`}</table></div>`;
+  document.querySelectorAll("[data-c]").forEach((b) => b.onclick = async () => { await api(`/bookings/${b.dataset.c}/cancel`, { method: "POST" }); await refreshMe(); bookingsPage(); });
+  document.querySelectorAll("[data-r]").forEach((el) => el.onclick = () => reviewDialog(list.find((b) => b.id == el.dataset.r), bookingsPage));
+}
+
+// ---------- لوحة صاحب الفندق (تصميم Figma) ----------
+async function ownerPage() {
+  app.className = "";
+  if (!guard("OWNER")) return;
+  const o = await api("/owner/overview");
+  app.innerHTML = `<h1>${t("owner")}</h1>
+    <div class="stat">
+      <div>${t("totalBookings")}<b>${num(o.bookings.length)}</b></div>
+      <div>${t("earned")}<b style="color:var(--blue)">${num(o.earned_points)} ${t("pts")}</b></div>
+      <div>${t("youGet")}<b style="color:var(--ok)">${num(o.earned_egp)} ${t("egp")}</b></div>
+    </div>
+    <h2>${t("requests")}</h2><div class="card"><table>${bookingHead("owner")}${o.bookings.map((b) => bookingRow(b, `<button class="btn ok sm" data-d="confirm:${b.id}">${t("confirm")}</button> <button class="btn bad sm" data-d="reject:${b.id}">${t("reject")}</button>`, "owner")).join("") || `<tr><td colspan="7">${t("noBookings")}</td></tr>`}</table></div>
+    <h2>${t("myHotels")}</h2>${o.hotels.length ? `<div class="grid">${o.hotels.map((h) => `<div>${hotelCard(h)}<p><button class="btn sec sm" data-e="${h.id}">${t("edit")}</button></p></div>`).join("")}</div>` : `<p class="muted">${t("noHotels")}</p>`}
+    <div class="card" id="form"></div>`;
+  document.querySelectorAll("[data-d]").forEach((b) => b.onclick = async () => { const [a, id] = b.dataset.d.split(":"); await api(`/owner/bookings/${id}/${a}`, { method: "POST" }); ownerPage(); });
+  document.querySelectorAll("[data-e]").forEach((b) => b.onclick = () => { hotelForm(o.hotels.find((h) => h.id == b.dataset.e)); $("#form").scrollIntoView(); });
+  hotelForm(null);
+}
+function hotelForm(h) {
+  const v = h || { name: "", city: "", address: "", stars: "", price_points: "", room_type: "", amenities: [], description: "", image: "h1.jpg" };
+  let image = parseInt(String(v.image).replace(/\D/g, "")) || 1;
+  $("#form").innerHTML = `<h2>${t(h ? "editHotel" : "addHotel")}</h2>
+    <div class="row"><label>${t("name")}<input id="f-name" value="${esc(v.name)}"></label><label>${t("city")}<input id="f-city" list="cities" value="${esc(v.city)}"><datalist id="cities">${meta.cities.map((c) => `<option value="${esc(c.name)}">`).join("")}</datalist></label></div>
+    <div class="row"><label>${t("stars2")}<select id="f-stars">${options([1, 2, 3, 4, 5].map((n) => [n, n]), v.stars || "", "—")}</select></label>
+      <label>${t("priceNight")}<input id="f-price" type="number" min="1" value="${esc(v.price_points)}"></label><label>${t("roomType")}<input id="f-room" value="${esc(v.room_type)}"></label></div>
+    <label>${t("amenCsv")}<input id="f-am" value="${esc(v.amenities.join(", "))}"></label><label style="margin-top:8px">${t("descr")}<textarea id="f-desc">${esc(v.description)}</textarea></label>
+    <p class="muted">${t("pickImg")}</p><div class="pick">${[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13].map((n) => `<img src="/img/h${n}.jpg" data-i="${n}" class="${n === image ? "on" : ""}">`).join("")}</div>
+    <p><button class="btn" id="f-go">${t("save2")}</button> ${h ? `<button class="btn sec" id="f-new">${t("addHotel")}</button>` : ""}</p><div id="f-res"></div>`;
+  document.querySelectorAll(".pick img").forEach((im) => im.onclick = () => { image = +im.dataset.i; document.querySelectorAll(".pick img").forEach((x) => x.classList.toggle("on", x === im)); });
+  if (h) $("#f-new").onclick = () => hotelForm(null);
+  $("#f-go").onclick = async () => {
+    const data = { name: $("#f-name").value, city: $("#f-city").value, stars: $("#f-stars").value, price_points: $("#f-price").value, room_type: $("#f-room").value, amenities: $("#f-am").value, description: $("#f-desc").value, address: h?.address || "", image };
+    try { await api(h ? "/owner/hotels/" + h.id : "/owner/hotels", { method: h ? "PUT" : "POST", data }); ownerPage(); } catch (e) { show($("#f-res"), e.message, true); }
+  };
+}
+
+// ---------- لوحة الأدمن ----------
+let adminTab = "overview";
+async function adminPage() {
+  app.className = "";
+  if (!guard("ADMIN")) return;
+  const a = await api("/admin/overview");
+  const P = new Set(a.perms);
+  const tabs = [["overview", "tabOverview", true], ["users", "tabUsers", P.has("users") || P.has("points")], ["admins", "tabAdmins", P.has("admins")], ["payments", "tabPayments", P.has("payments")]].filter((x) => x[2]);
+  if (!tabs.some((x) => x[0] === adminTab)) adminTab = "overview";
+  app.innerHTML = `<h1>${t("admin")}</h1><div class="tabs">${tabs.map(([k, l]) => `<button class="tab ${adminTab === k ? "on" : ""}" data-tab="${k}">${t(l)}</button>`).join("")}</div><div id="abody"></div>`;
+  document.querySelectorAll("[data-tab]").forEach((b) => b.onclick = () => { adminTab = b.dataset.tab; adminPage(); });
+  const box = $("#abody");
+  if (adminTab === "overview") adminOverview(box, a, P);
+  else if (adminTab === "users") await adminUsers(box, P);
+  else if (adminTab === "admins") await adminAdmins(box);
+  else await adminPayments(box);
+}
+
+function adminOverview(box, a, P) {
+  box.innerHTML = `<div class="stat"><div>${t("revenue")}<b>${num(a.revenue_points)} ${t("pts")}</b><span class="muted">${t("approx")} ${num(a.revenue_egp)} ${t("egp")}</span></div>
+    <div>${t("hotels")}<b>${num(a.counts.hotels)}</b></div><div>${t("users")}<b>${a.counts.users}</b></div>
+    ${a.purge_at ? `<div>${t("purgeInfo")}<b>${num(a.counts.owner_hotels)}</b><span class="muted">${t("ownerHotelsOf")} ${num(a.purge_at)}</span></div>` : ""}</div>
+    <h2>${t("topups")}</h2><div class="card scroll"><table>${a.topups.map((x) => `<tr><td>${esc(x.name)}<div class="muted">${esc(x.email)}</div></td><td>${num(x.points)} ${t("pts")} ($${x.usd})</td>
+      <td class="muted">${esc(x.method || "")}${x.reference ? `<div>${esc(x.reference)}</div>` : ""}</td><td>${fdate(x.created_at)}</td><td>${badge(x.status)}</td>
+      <td>${x.status === "PENDING" && P.has("topups") ? `<button class="btn ok sm" data-t="confirm:${x.id}">${t("confirm")}</button> <button class="btn bad sm" data-t="reject:${x.id}">${t("reject")}</button>` : ""}</td></tr>`).join("") || `<tr><td>${t("empty")}</td></tr>`}</table></div>
+    <h2>${t("allBookings")}</h2><div class="card scroll"><table>${bookingHead("admin")}${a.bookings.map((b) => bookingRow(b, P.has("bookings") ? `<button class="btn ok sm" data-b="confirm:${b.id}">${t("confirm")}</button> <button class="btn bad sm" data-b="reject:${b.id}">${t("reject")}</button>` : "", "admin")).join("") || `<tr><td colspan="7">${t("empty")}</td></tr>`}</table></div>`;
+  const wire = (attr, base) => box.querySelectorAll(`[${attr}]`).forEach((b) => b.onclick = async () => { const [x, id] = b.getAttribute(attr).split(":"); try { await api(`${base}/${id}/${x}`, { method: "POST" }); } catch (e) { alert(e.message); } adminPage(); });
+  wire("data-t", "/admin/topups"); wire("data-b", "/admin/bookings");
+}
+
+async function adminUsers(box, P) {
+  let q = "", role = "", page = 1;
+  box.innerHTML = `<div class="card"><div class="row"><label>${t("searchUsers")}<input id="uq"></label>
+      <label style="flex:none">${t("role") || ""}<select id="ur">${options(["CUSTOMER", "OWNER", "ADMIN"].map((r) => [r, t(r)]), "", t("allRoles"))}</select></label></div></div>
+    <div class="card scroll" id="ulist"></div><div id="udetail"></div>`;
+  const load = async () => {
+    const d = await api(`/admin/users?q=${encodeURIComponent(q)}&role=${role}&page=${page}`);
+    $("#ulist").innerHTML = `<table><tr><th>${t("fullName")}</th><th>${t("email")}</th><th>${t("kind")}</th><th>${t("available")}</th><th>${t("bookingsCount")}</th><th></th></tr>
+      ${d.users.map((u) => `<tr><td>${esc(u.name)} ${u.blocked ? `<span class="st REJECTED">${t("blockedTag")}</span>` : ""}<div class="muted">${esc(u.phone || "")}</div></td><td>${esc(u.email)}</td><td>${t(u.role)}${u.hotels_count ? ` · ${u.hotels_count} ${t("hotelsCount")}` : ""}</td>
+        <td>${num(u.available)}<div class="muted">${t("balance")}: ${num(u.balance)} · ${t("held")}: ${num(u.held)}</div></td><td>${u.bookings_count}</td><td><button class="btn sm" data-u="${u.id}">${t("manage")}</button></td></tr>`).join("") || `<tr><td colspan="6">${t("empty")}</td></tr>`}</table>
+      <div class="pager"><button class="btn sec sm" id="up" ${d.page <= 1 ? "disabled" : ""}>${t("prev")}</button><span>${d.page} / ${d.pages} (${num(d.total)})</span><button class="btn sec sm" id="un" ${d.page >= d.pages ? "disabled" : ""}>${t("next")}</button></div>`;
+    $("#up").onclick = () => { page--; load(); }; $("#un").onclick = () => { page++; load(); };
+    document.querySelectorAll("[data-u]").forEach((b) => b.onclick = () => userPanel(b.dataset.u));
+  };
+  let timer; $("#uq").oninput = (e) => { clearTimeout(timer); timer = setTimeout(() => { q = e.target.value; page = 1; load(); }, 300); };
+  $("#ur").onchange = (e) => { role = e.target.value; page = 1; load(); };
+  const userPanel = async (id) => {
+    const d = await api("/admin/users/" + id);
+    const u = d.user, canPts = P.has("points"), canUsr = P.has("users");
+    $("#udetail").innerHTML = `<div class="card" id="upanel"><h3>${t("userDetails")}: ${esc(u.name)} <span class="muted">(${esc(u.email)})</span></h3>
+      <div class="stat"><div>${t("available")}<b>${num(u.available)}</b></div><div>${t("balance")}<b>${num(u.balance)}</b></div><div>${t("held")}<b>${num(u.held)}</b></div></div>
+      ${canPts ? `<h4>${t("GIFT")} / ${t("ADJUST")}</h4><div class="row"><label>${t("kind")}<select id="pk"><option value="GIFT">${t("typeGift")}</option><option value="ADJUST">${t("typeAdj")}</option></select></label>
+        <label>${t("pointsAmt")}<input id="pp" type="number"></label><label>${t("noteLbl")}<input id="pn" maxlength="150"></label><button class="btn" id="pgo">${t("apply")}</button></div>` : ""}
+      ${canUsr && u.role !== "ADMIN" ? `<h4>${t("changeRole")}</h4><div class="row"><select id="rl" style="flex:none">${options(["CUSTOMER", "OWNER"].map((r) => [r, t(r)]), u.role, "")}</select><button class="btn sec sm" id="rgo2">${t("apply")}</button></div>` : ""}
+      ${canUsr && !u.is_super ? `<p><button class="btn ${u.blocked ? "ok" : "bad"} sm" id="blk">${t(u.blocked ? "unblock" : "block")}</button></p>
+        <div class="row"><label>${t("setPassword")}<input id="npw" type="password"></label><button class="btn sec sm" id="pwgo">${t("savePw")}</button></div>` : ""}
+      <div id="ures"></div>
+      <h4>${t("walletLog")}</h4><div class="scroll"><table>${d.log.map((x) => `<tr><td>${fdate(x.created_at)}</td><td>${t(x.kind)}</td><td>${num(x.points)}</td><td class="muted">${esc(x.note)}</td></tr>`).join("") || `<tr><td>${t("empty")}</td></tr>`}</table></div>
+      ${d.topups.length ? `<h4>${t("userTopups")}</h4><div class="scroll"><table>${d.topups.map((x) => `<tr><td>${fdate(x.created_at)}</td><td>${num(x.points)} ${t("pts")}</td><td class="muted">${esc(x.method || "")} ${esc(x.reference || "")}</td><td>${badge(x.status)}</td></tr>`).join("")}</table></div>` : ""}
+      ${d.bookings.length ? `<h4>${t("userBookings")}</h4><div class="scroll"><table>${bookingHead("admin")}${d.bookings.map((b) => bookingRow(b, "", "admin")).join("")}</table></div>` : ""}
+      ${d.hotels.length ? `<h4>${t("userHotels")}</h4>${d.hotels.map((h) => `<div><a href="#/hotel/${h.id}">${esc(h.name)}</a> <span class="muted">${esc(cityName(h.city))} · ${num(h.price_points || 0)} ${t("pts")}</span></div>`).join("")}` : ""}</div>`;
+    $("#upanel").scrollIntoView({ behavior: "smooth" });
+    const run = async (fn) => { try { await fn(); } catch (e) { show($("#ures"), e.message, true); } };
+    if ($("#pgo")) $("#pgo").onclick = () => run(async () => { const r = await api("/admin/points", { method: "POST", data: { user_id: u.id, points: $("#pp").value, kind: $("#pk").value, note: $("#pn").value } }); await load(); await userPanel(id); show($("#ures"), `${t("pointsDone")} ${num(r.balance)}`); });
+    if ($("#rgo2")) $("#rgo2").onclick = () => run(async () => { await api(`/admin/users/${id}/role`, { method: "POST", data: { role: $("#rl").value } }); await load(); await userPanel(id); });
+    if ($("#blk")) $("#blk").onclick = () => run(async () => { await api(`/admin/users/${id}/block`, { method: "POST", data: { blocked: !u.blocked } }); await load(); await userPanel(id); });
+    if ($("#pwgo")) $("#pwgo").onclick = () => run(async () => { await api(`/admin/users/${id}/password`, { method: "POST", data: { password: $("#npw").value } }); show($("#ures"), t("done")); });
+  };
+  await load();
+}
+
+async function adminAdmins(box) {
+  const d = await api("/admin/admins");
+  const permBoxes = (sel, name) => `<div class="perms">${Object.keys(d.all_perms).map((k) => `<label><input type="checkbox" data-pm="${name}" value="${k}" ${sel.includes(k) ? "checked" : ""}> ${t("perm_" + k)}</label>`).join("")}</div>`;
+  box.innerHTML = `<h2>${t("tabAdmins")}</h2>${d.admins.map((a) => `<div class="card"><b>${esc(a.name)}</b> <span class="muted">${esc(a.email)}</span>
+      ${a.is_super ? `<p class="ok-t">${t("mainAdmin")}</p>` : `${permBoxes(a.perms, "a" + a.id)}<button class="btn sm" data-save="${a.id}">${t("savePerms")}</button> <button class="btn bad sm" data-rm="${a.id}">${t("removeAdmin")}</button>`}</div>`).join("")}
+    <div class="card"><h3>${t("addAdmin")}</h3><p class="muted">${t("adminHint")}</p>
+      <div class="row"><label>${t("adminEmail")}<input id="ae" type="email"></label><label>${t("adminName")}<input id="an"></label><label>${t("adminPass")}<input id="ap" type="password"></label></div>
+      <div class="muted" style="margin-top:8px">${t("permsLbl")}</div>${permBoxes([], "new")}<p><button class="btn" id="aadd">${t("addAdmin")}</button></p><div id="ares"></div></div>`;
+  const picked = (name) => [...box.querySelectorAll(`[data-pm="${name}"]:checked`)].map((x) => x.value);
+  const run = async (fn) => { try { await fn(); adminPage(); } catch (e) { show($("#ares") || box, e.message, true); } };
+  box.querySelectorAll("[data-save]").forEach((b) => b.onclick = () => run(() => api("/admin/admins/" + b.dataset.save, { method: "PUT", data: { perms: picked("a" + b.dataset.save) } })));
+  box.querySelectorAll("[data-rm]").forEach((b) => b.onclick = () => run(() => api("/admin/admins/" + b.dataset.rm, { method: "DELETE" })));
+  $("#aadd").onclick = () => run(() => api("/admin/admins", { method: "POST", data: { email: $("#ae").value, name: $("#an").value, password: $("#ap").value, perms: picked("new") } }));
+}
+
+async function adminPayments(box) {
+  const d = await api("/admin/settings");
+  box.innerHTML = `<div class="card"><h3>${t("tabPayments")}</h3><p class="muted">${t("payHint")}</p>
+    <label>${t("orangeNo")}<input id="s1" value="${esc(d.pay_orange)}" dir="ltr"></label><label>${t("vodafoneNo")}<input id="s2" value="${esc(d.pay_vodafone)}" dir="ltr"></label>
+    <label>${t("intlName")}<input id="s3" value="${esc(d.pay_intl_name)}" dir="ltr"></label><label>${t("intlDetails")}<textarea id="s4" dir="ltr">${esc(d.pay_intl_details)}</textarea></label>
+    <p><button class="btn" id="sgo">${t("save2")}</button></p><div id="sres"></div></div>`;
+  $("#sgo").onclick = async () => {
+    try { await api("/admin/settings", { method: "POST", data: { pay_orange: $("#s1").value, pay_vodafone: $("#s2").value, pay_intl_name: $("#s3").value, pay_intl_details: $("#s4").value } }); show($("#sres"), t("saved")); }
+    catch (e) { show($("#sres"), e.message, true); }
+  };
+}
+
+// ---------- المساعد الذكي (Modal في المنتصف زي Figma + زر عائم في كل الصفحات) ----------
+let fabLang = null;
+function ensureAiModal() {
+  let box = $("#fab");
+  if (box && fabLang === lang) return box;
+  if (!box) { box = document.createElement("div"); box.id = "fab"; document.body.appendChild(box); }
+  fabLang = lang;
+  box.innerHTML = `<button class="fabbtn" id="fabbtn" aria-label="${esc(t("asstTitle"))}">💬</button>
+    <div class="fbackdrop" id="fback" hidden>
+      <div class="assistant fpanel" id="fpanel">
+        <div class="ahead"><i></i>${esc(t("asstTitle"))}<button class="fclose" id="fclose" aria-label="close">×</button></div>
+        <div class="alog" id="flog"></div>
+        <div class="abar"><input id="fmsg" placeholder="${esc(t("chatPh"))}" maxlength="500"><button class="btn" id="fask">${esc(t("ask"))}</button></div>
+      </div>
+    </div>`;
+  const log = $("#flog"), back = $("#fback");
+  const bub = (cls, text) => { const d = document.createElement("div"); d.className = "bub " + cls; d.textContent = text; log.appendChild(d); log.scrollTop = log.scrollHeight; return d; };
+  bub("bot", t("asstHi"));
+  let chatCtx = null;                                       // آخر فلاتر فهمها الشات (عشان "أرخص" و"أحسن تقييم" تكمّل على الطلب اللي فات)
+  $("#fabbtn").onclick = () => { back.hidden = !back.hidden; if (!back.hidden) $("#fmsg").focus(); };
+  $("#fclose").onclick = () => { back.hidden = true; };
+  back.onclick = (e) => { if (e.target.id === "fback") back.hidden = true; };
+  const send = async () => {
+    const text = $("#fmsg").value.trim();
+    if (!text) return;
+    $("#fmsg").value = ""; bub("me", text);
+    const wait = bub("bot", t("typing"));
+    try {
+      const r = await api("/chat", { method: "POST", data: { message: text, context: chatCtx } });
+      chatCtx = r.context || null;
+      wait.textContent = r.reply;
+      r.hotels.slice(0, 4).forEach((h) => { const a = document.createElement("a"); a.className = "hl"; a.href = "#/hotel/" + h.id; a.onclick = () => { back.hidden = true; };
+        a.textContent = `${h.name} — ${cityName(h.city)}${h.price_points ? " — " + num(h.price_points) + " " + t("pts") : ""}`; wait.appendChild(a);
+        if (h.reasons?.length) { const w = document.createElement("div"); w.className = "why"; w.textContent = "✔ " + h.reasons.join(" · "); wait.appendChild(w); } });
+    } catch (e) { wait.textContent = e.message; wait.style.color = "var(--bad)"; }
+    log.scrollTop = log.scrollHeight;
+  };
+  $("#fask").onclick = send;
+  $("#fmsg").onkeydown = (e) => { if (e.key === "Enter") send(); };
+  return box;
+}
+function openAiModal() {
+  ensureAiModal();
+  $("#fback").hidden = false;
+  $("#fmsg").focus();
+}
+
+// ---------- الراوتر ----------
+async function route() {
+  const [path, query = ""] = (location.hash || "#/").slice(1).split("?");
+  app.innerHTML = `<p class="muted" style="padding:20px">${t("loading")}</p>`;
+  try {
+    meta ||= await api("/meta");
+    if (session && likedFor !== session.token) await loadLiked();
+    let m;
+    ensureAiModal();
+    renderNav();
+    if (path === "/") await home();
+    else if (path === "/hotels") await hotels(new URLSearchParams(query));
+    else if ((m = path.match(/^\/hotel\/(\d+)$/))) await hotelPage(m[1]);
+    else if (path === "/login") authPage(false);
+    else if (path === "/register") authPage(true);
+    else if (path === "/favorites") await favoritesPage();
+    else if (path === "/wallet") await walletPage();
+    else if (path === "/bookings") await bookingsPage();
+    else if (path === "/owner") await ownerPage();
+    else if (path === "/admin") await adminPage();
+    else location.hash = "#/";
+    window.scrollTo(0, 0);
+  } catch (e) { app.innerHTML = `<div class="msg bad" style="margin:20px">${esc(e.message)}</div>`; }
+}
+window.onhashchange = route;
+setLang();
+route();
+  </script>
+</body>
+</html>
