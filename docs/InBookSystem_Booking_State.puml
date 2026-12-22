@@ -1,0 +1,50 @@
+@startuml
+title inbook System - State Diagram: Booking (backend/wallet.py)
+
+skinparam shadowing false
+skinparam defaultFontSize 13
+skinparam stateFontSize 14
+skinparam ArrowColor #333333
+
+[*] --> PENDING : create_booking()\n[hotel has price_points AND hold() passed]
+
+state PENDING {
+  PENDING : held = held + total_paid
+  PENDING : booking row inserted (fees snapshot)
+}
+
+PENDING --> CONFIRMED : decide_booking(confirm)\n/ capture(total_paid)
+PENDING --> REJECTED : decide_booking(reject)\n/ release(total_paid)
+PENDING --> CANCELLED : customer cancel_booking()\n/ release(total_paid)
+PENDING --> EXPIRED : expire_old()\n[created_at older than HOLD_HOURS = 24h]\n/ release(total_paid)
+
+state CONFIRMED {
+  CONFIRMED : balance = balance - total_paid
+  CONFIRMED : held = held - total_paid
+}
+
+CONFIRMED --> [*]
+REJECTED --> [*]
+CANCELLED --> [*]
+EXPIRED --> [*]
+
+note right of PENDING
+  Guards in the code:
+  - decide_booking() raises 409 if status is not PENDING
+  - cancel_booking() raises 409 unless the booking
+    is PENDING and belongs to the customer
+  - expire_old() runs on every bookings / admin / owner call
+end note
+
+note bottom of CONFIRMED
+  Final state: no code path changes it again.
+  post_review() is allowed only here,
+  and only after check_out when REVIEW_AFTER_CHECKOUT = 1.
+end note
+
+note left of REJECTED
+  hotel_gets = subtotal - hotel_fee is recorded
+  but nothing is paid out (no payout feature yet)
+end note
+
+@enduml
