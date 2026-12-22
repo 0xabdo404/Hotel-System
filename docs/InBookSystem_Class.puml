@@ -1,0 +1,200 @@
+@startuml
+title inbook System - Class Diagram
+
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam nodesep 40
+skinparam ranksep 50
+skinparam defaultFontSize 13
+skinparam classFontSize 13
+hide empty members
+hide circle
+
+package "Data layer" as data {
+
+  class User <<entity>> {
+    + id : INTEGER
+    + email : TEXT
+    + name : TEXT
+    + role : TEXT
+    + balance : INTEGER
+    + held : INTEGER
+  }
+
+  class Hotel <<entity>> {
+    + id : INTEGER
+    + owner_id : INTEGER
+    + name : TEXT
+    + city : TEXT
+    + stars : INTEGER
+    + rating : REAL
+    + price_points : INTEGER
+  }
+
+  class Booking <<entity>> {
+    + id : INTEGER
+    + user_id : INTEGER
+    + hotel_id : INTEGER
+    + nights : INTEGER
+    + total_paid : INTEGER
+    + hotel_gets : INTEGER
+    + status : TEXT
+  }
+
+  class Topup <<entity>> {
+    + id : INTEGER
+    + user_id : INTEGER
+    + package : TEXT
+    + points : INTEGER
+    + status : TEXT
+  }
+
+  class Review <<entity>> {
+    + id : INTEGER
+    + booking_id : INTEGER
+    + hotel_id : INTEGER
+    + stars : INTEGER
+  }
+
+  class Favorite <<entity>> {
+    + user_id : INTEGER
+    + hotel_id : INTEGER
+  }
+
+  class WalletLog <<entity>> {
+    + id : INTEGER
+    + user_id : INTEGER
+    + kind : TEXT
+    + points : INTEGER
+    + balance_after : INTEGER
+    + held_after : INTEGER
+  }
+
+  class Setting <<entity>> {
+    + key : TEXT
+    + value : TEXT
+  }
+}
+
+package "Service layer" as services {
+
+  class Database <<module backend/database.py>> {
+    + connect() : Connection
+    + db() : contextmanager
+    + write_tx() : contextmanager
+    + init_db() : void
+    + migrate(con) : void
+    + calc_fees(price_per_night, nights) : dict
+    + create_user(...) : int
+    + recalc_rating(con, hotel_id) : void
+  }
+
+  class Wallet <<module backend/wallet.py>> {
+    + credit(con, user_id, points, note)
+    + hold(con, user, points, note)
+    + capture(con, user_id, points, note)
+    + release(con, user_id, points, note)
+    + adjust_points(con, user_id, points, kind, note)
+    + expire_old(con)
+    + decide_booking(con, user, booking_id, action)
+  }
+
+  class Web <<module backend/web.py>> {
+    + current_user(con, roles) : Row
+    + need_perm(con, perms) : Row
+    + search_hotels(con, f, sort, page, per_page) : rows, total
+    + hotel_card(row) : dict
+    + booking_json(booking, who) : dict
+  }
+
+  class AiHooks <<module backend/ai_hooks.py>> {
+    + build_model() : void
+    + model_search(text) : list
+    + similar_hotels(con, hotel_id) : list
+  }
+}
+
+package "Route layer" as routes {
+  class AccountsRoutes <<routes>> {
+    + POST /api/register
+    + POST /api/login
+    + GET /api/me
+  }
+  class HotelsRoutes <<routes>> {
+    + GET /api/meta
+    + GET /api/hotels
+    + GET /api/hotels/{id}
+  }
+  class BookingsRoutes <<routes>> {
+    + POST /api/bookings
+    + GET /api/my-bookings
+    + POST /api/bookings/{id}/cancel
+  }
+  class WalletRoutes <<routes>> {
+    + GET /api/wallet
+    + POST /api/wallet/topup
+  }
+  class OwnerRoutes <<routes>> {
+    + GET /api/owner/overview
+    + POST /api/owner/hotels
+    + POST /api/owner/bookings/{id}/{action}
+  }
+  class AdminRoutes <<routes>> {
+    + GET /api/admin/overview
+    + POST /api/admin/topups/{id}/{action}
+    + POST /api/admin/bookings/{id}/{action}
+    + POST /api/admin/points
+  }
+  class ReviewsRoutes <<routes>> {
+    + POST /api/reviews
+  }
+  class FavoritesRoutes <<routes>> {
+    + GET /api/favorites
+    + POST /api/favorites/{id}
+  }
+  class ChatRoutes <<routes>> {
+    + POST /api/chat
+    + GET /api/ai/search
+  }
+}
+
+' ---------- multiplicities come from the schema in backend/database.py ----------
+User "1" -right-> "0..*" Booking : makes
+Hotel "1" -right-> "0..*" Booking : booked in
+User "0..1" -down-> "0..*" Hotel : owns
+Booking "1" -down-> "0..1" Review : reviewed by
+Hotel "1" -down-> "0..*" Review : receives
+User "1" -down-> "0..*" Topup : requests
+User "1" -down-> "0..*" WalletLog : has
+User "1" -right-> "0..*" Favorite : likes
+Hotel "1" -down-> "0..*" Favorite : liked in
+
+' ---------- layers ----------
+routes ..> services : calls
+services ..> data : SQL
+BookingsRoutes ..> Wallet : hold() / release()
+OwnerRoutes ..> Wallet : decide_booking()
+AdminRoutes ..> Wallet : decide_booking() / adjust_points()
+HotelsRoutes ..> AiHooks : similar_hotels()
+
+note bottom of data
+  Only the main columns are shown.
+  Full column list: backend/database.py (SCHEMA)
+end note
+
+note right of Booking
+  status: PENDING -> CONFIRMED / REJECTED / CANCELLED / EXPIRED
+  total_paid = subtotal + customer_fee
+  hotel_gets = subtotal - hotel_fee
+end note
+
+note right of User
+  available = balance - held
+  held = points reserved by PENDING bookings
+end note
+
+note bottom of Favorite
+  primary key (user_id, hotel_id)
+end note
+
+@enduml
