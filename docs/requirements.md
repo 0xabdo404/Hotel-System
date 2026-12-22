@@ -60,7 +60,8 @@ Project board: https://github.com/0xabdo404/Hotel-System/projects
 **Scenario: Successful points purchase**
 - **Given** the customer has an active logged-in account and a linked wallet
 - **When** the customer selects the "1,000 Points Package" ($200) and completes payment
-- **Then** 1,000 points are added to the customer wallet balance immediately
+- **Then** a top-up request for 1,000 points is created with status PENDING
+- **And** once the system admin confirms the transfer, the 1,000 points are credited to the customer wallet balance
 
 **Scenario: Insufficient funds payment failure**
 - **Given** the customer attempts to buy points
@@ -82,7 +83,7 @@ Project board: https://github.com/0xabdo404/Hotel-System/projects
 **Scenario: Booking attempt with insufficient points**
 - **Given** a customer with 300 wallet points
 - **When** the customer attempts to book a room costing 500 points
-- **Then** the system rejects the booking with message "Insufficient wallet points balance"
+- **Then** the system rejects the booking with a message that the customer does not have enough available points, and asks them to top up the wallet
 
 ---
 
@@ -121,4 +122,3 @@ The Minimum Viable Product (MVP) for the 10-week release focuses strictly on the
 - **Included NFRs:** NFR-02 (passwords stored with PBKDF2-SHA256).
 - **Rationale:** These **Must** stories are the working booking lifecycle that is actually in the code: a customer registers, buys points, searches and compares hotels, and books a room with those points, while a hotel admin registers a property and manages its rooms and prices.
 - **Deferred Stories (Backlog):** US-05 (voucher screen), US-06 (event booking), US-09 (bank payouts, no bank field or endpoint yet), US-10 (off-peak discounts), US-11 (hotel approval, hotels go live immediately), and US-12 (advanced payout reporting) stay in the backlog for future releases.
-
