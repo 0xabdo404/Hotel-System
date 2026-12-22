@@ -1,0 +1,51 @@
+# ===== Python =====
+__pycache__/
+*.py[cod]
+*.pyo
+.venv/
+venv/
+env/
+.pytest_cache/
+.coverage
+.coverage.*
+htmlcov/
+coverage.xml
+*.egg-info/
+build/
+dist/
+
+# ===== Flask / الأسرار والبيئة =====
+.env
+.env.*
+!.env.example
+instance/
+*.log
+
+# ===== قاعدة البيانات (بتتعمل لوحدها أول تشغيل من data/hotels_egypt.json) =====
+data/inbook.db
+data/*.db
+*.db-journal
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+
+# ===== مخرجات الـ AI (بتتبني على Kaggle أو على جهازك) =====
+ai/index/*.npy
+ai/index/*.npz
+data/hotel_embeddings.npz
+*.npy
+*.npz
+
+# ===== الملف المكرر الكبير (نسخة الـ AI اللي بتتقرا هي ai/index/reviews_clean.csv) =====
+data/reviews/reviews_clean.csv
+
+# ===== نسخة static القديمة (الموقع بيخدم frontend/ — web.py: static_folder=ROOT/"frontend") =====
+static/
+
+# ===== نظام التشغيل والمحرر =====
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
