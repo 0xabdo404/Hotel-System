@@ -1,0 +1,81 @@
+@startuml
+title inbook System - Sequence Diagram: Booking with points
+
+skinparam shadowing false
+skinparam defaultFontSize 12
+skinparam sequenceMessageAlign left
+autonumber
+
+actor Customer as C
+participant "frontend/index.html\n(JS)" as UI
+participant "routes/bookings.py\nPOST /api/bookings" as API
+participant "web.py\ncurrent_user()" as AUTH
+participant "database.py\nwrite_tx()" as TX
+participant "wallet.py" as W
+database "SQLite\ndata/inbook.db" as DB
+actor "Hotel owner / Admin" as O
+participant "routes/owner.py\nPOST /api/owner/bookings/{id}/{action}" as DEC
+
+C -> UI : pick hotel, check-in, check-out, guests
+UI -> API : POST /api/bookings {hotel_id, check_in, check_out, guests, guest_name, guest_phone}
+API -> TX : with write_tx()
+TX -> DB : BEGIN IMMEDIATE
+API -> AUTH : current_user(con, "CUSTOMER")
+AUTH --> API : user row (or Fail 401 / 403)
+API -> W : expire_old(con)
+API -> DB : SELECT price_points FROM hotels WHERE id = ?
+
+alt hotel not found or price_points is NULL
+  API --> UI : 400 "not available for direct booking"
+else invalid dates (past check-in, check_out <= check_in, more than 60 nights)
+  API --> UI : 400 "Invalid dates"
+else guests out of 1..10 or missing guest name / phone
+  API --> UI : 400 validation message
+else available points < total_paid
+  API -> W : hold(con, user, total_paid, note)
+  W --> API : Fail(402)
+  TX -> DB : ROLLBACK
+  API --> UI : 402 "Not enough available points"
+else enough available points
+  API -> W : hold(con, user, total_paid, note)
+  W -> DB : UPDATE users SET held = held + total_paid
+  W -> DB : INSERT wallet_log (HOLD, balance_after, held_after)
+  API -> DB : INSERT bookings (status PENDING, fees snapshot)
+  TX -> DB : COMMIT
+  API --> UI : 201 {id, nights, subtotal, customer_fee, hotel_fee, total_paid, hotel_gets}
+end
+
+== hotel decision (confirm or reject) ==
+O -> DEC : POST /api/owner/bookings/{id}/confirm
+DEC -> TX : with write_tx()
+DEC -> W : decide_booking(con, user, booking_id, "confirm")
+W -> DB : SELECT booking JOIN hotel (owner check)
+
+alt booking not found or not this owner's hotel
+  W --> DEC : Fail(404)
+else status is not PENDING
+  W --> DEC : Fail(409)
+else action = confirm
+  W -> DB : capture(total_paid): balance -= total_paid, held -= total_paid
+  W -> DB : UPDATE bookings SET status = 'CONFIRMED'
+  W -> DB : INSERT wallet_log (CAPTURE)
+  DEC --> O : 200 {"ok": true}
+else action = reject
+  W -> DB : release(total_paid): held -= total_paid
+  W -> DB : UPDATE bookings SET status = 'REJECTED'
+  W -> DB : INSERT wallet_log (RELEASE)
+  DEC --> O : 200 {"ok": true}
+end
+
+== customer cancels ==
+C -> API : POST /api/bookings/{id}/cancel
+API -> W : release(total_paid)
+W -> DB : UPDATE bookings SET status = 'CANCELLED'
+
+note over W, DB
+  expire_old() runs on every /api/my-bookings, owner and admin call:
+  any PENDING booking older than HOLD_HOURS (24h) becomes EXPIRED
+  and its points are released.
+end note
+
+@enduml
