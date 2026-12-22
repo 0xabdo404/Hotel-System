@@ -1,5 +1,7 @@
 # Requirements: inbook System
 
+Project board: https://github.com/0xabdo404/Hotel-System/projects
+
 ## 1. Roles
 
 1. **Customer :**
@@ -23,9 +25,9 @@
 - **US-06:** As a **Customer**, I want to book local events or trips using my points so that I can customize my travel itinerary in one place. [Could]
 - **US-07:** As a **Hotel Admin**, I want to register my hotel details and branches so that customers can discover my properties. [Must]
 - **US-08:** As a **Hotel Admin**, I want to manage room types, availability, and point prices so that I can keep my inventory up to date. [Must]
-- **US-09:** As a **Hotel Admin**, I want to link my bank account details so that I can receive periodic cash payouts for earned points. [Must]
+- **US-09:** As a **Hotel Admin**, I want to link my bank account details so that I can receive periodic cash payouts for earned points. [Won't] (deferred out of the MVP: there is no bank or IBAN field in the schema and no payout endpoint in the code yet.)
 - **US-10:** As a **Hotel Admin**, I want to offer direct discount point rates for specific dates so that I can increase occupancy during off-peak seasons. [Should]
-- **US-11:** As a **System Admin**, I want to review and approve newly registered hotels so that only verified businesses operate on the platform. [Must]
+- **US-11:** As a **System Admin**, I want to review and approve newly registered hotels so that only verified businesses operate on the platform. [Won't] (deferred out of the MVP: a hotel goes live as soon as its owner adds it, so there is no approval step to demo yet.)
 - **US-12:** As a **System Admin**, I want to generate payout reports showing total points redeemed and  platform commission so that financial settlements remain transparent. [Should]
 
 ---
@@ -97,10 +99,10 @@
 
 ## 4. Non-Functional Requirements (NFRs)
 
-- **NFR-01 (Performance):** Hotel search and similar hotel recommendation queries must return results in less than 2.0 seconds for up to 10,000 listed hotels.
-- **NFR-02 (Security):** All user passwords must be hashed using bcrypt with a cost factor of 12 or higher, and bank details must be encrypted at rest.
-- **NFR-03 (Usability):** A first-time customer must be able to complete a room reservation in under 3 minutes without requiring assistance or training.
-- **NFR-04 (Availability):** The booking and search services must maintain an availability uptime of 99.5% during operating hours.
+- **NFR-01 (Performance):** Hotel search and similar hotel recommendation queries must return results in less than 2.0 seconds for up to 10,000 listed hotels. [Should]
+- **NFR-02 (Security):** Every user password is stored hashed with PBKDF2-SHA256, 200,000 iterations and a random 16-byte per-user salt, never in plain text. [Must]
+- **NFR-03 (Usability):** A first-time customer must be able to complete a room reservation in under 3 minutes without requiring assistance or training. [Should]
+- **NFR-04 (Availability):** The booking and search services must maintain an availability uptime of 99.5% during operating hours. [Could]
 
 ---
 
@@ -108,6 +110,8 @@
 
 The Minimum Viable Product (MVP) for the 10-week release focuses strictly on the core booking lifecycle:
 
-- **Included Stories:** US-01, US-02, US-03, US-04, US-07, US-08, US-09, US-11.
-- **Rationale:** These **Must** stories allow customers to buy points, search, compare, and book rooms directly while allowing hotel admins to list properties, manage rooms, and link bank accounts.
-- **Deferred Stories (Backlog):** US-05, US-06 (event booking), US-10 (off-peak discounts), and US-12 (advanced payout reporting) remain in the backlog for future releases.
+- **Included Stories:** US-01, US-02, US-03, US-04, US-07, US-08.
+- **Included NFRs:** NFR-02 (passwords stored with PBKDF2-SHA256).
+- **Rationale:** These **Must** stories are the working booking lifecycle that is actually in the code: a customer registers, buys points, searches and compares hotels, and books a room with those points, while a hotel admin registers a property and manages its rooms and prices.
+- **Deferred Stories (Backlog):** US-05 (voucher screen), US-06 (event booking), US-09 (bank payouts, no bank field or endpoint yet), US-10 (off-peak discounts), US-11 (hotel approval, hotels go live immediately), and US-12 (advanced payout reporting) stay in the backlog for future releases.
+
