@@ -41,10 +41,17 @@ Project board: https://github.com/0xabdo404/Hotel-System/projects
 - **When** the customer enters destination "Alexandria", check-in date, and 2 guests
 - **Then** the system displays a list of available hotels in Alexandria matching the criteria
 
+**Scenario: Search for a destination with no hotels**
+- **Given** the customer is on the search page
+- **When** the customer searches for "Salloum", which has no hotel in the catalogue
+- **Then** the system shows an empty result with a total of 0 hotels
+
 **Scenario: View similar hotels for price comparison**
-- **Given** the customer is viewing details of "Hotel A" priced at 500 points/night
-- **When** the customer clicks "View Similar Hotels"
-- **Then** the system presents alternative hotels within 5 km range priced between 400 and 600 points
+- **Given** the customer is viewing details of "Hotel A" in Alexandria priced at 500 points/night with 4 stars
+- **When** the customer opens the similar hotels list
+- **Then** the system returns at most 6 other hotels, never "Hotel A" itself
+- **And** each result is ranked by a score of 60% similarity of the hotel description text, 20% for being in the same city, 10% for closeness in stars and 10% for closeness in price
+- **And** a hotel in Alexandria ranks above an equally priced hotel in another city
 
 ---
 
@@ -66,11 +73,11 @@ Project board: https://github.com/0xabdo404/Hotel-System/projects
 
 **Scenario: Successful room reservation using points**
 - **Given** a customer with 1,000 wallet points
-- **And** a room at "Steigenberger Hotel" is available for 400 points/night
+- **And** the hotel "Steigenberger Hotel" is priced at 400 points per night
 - **When** the customer confirms a 2-night booking (800 points total)
-- **Then** 800 points are deducted from the customer wallet balance
-- **And** room availability is decremented by 1
-- **And** a confirmation voucher is generated
+- **Then** the booking is created with status PENDING and 800 points are held, not deducted yet
+- **And** the booking appears in "My bookings" with its status, nights and total paid
+- **And** when the hotel admin confirms the booking, 800 points are deducted from the wallet balance
 
 **Scenario: Booking attempt with insufficient points**
 - **Given** a customer with 300 wallet points
@@ -81,19 +88,19 @@ Project board: https://github.com/0xabdo404/Hotel-System/projects
 
 ### Feature: Room & Inventory Management (US-08)
 
-**Scenario: Hotel Admin adds new room inventory**
-- **Given** an authenticated Hotel Admin on the management dashboard
-- **When** the admin adds 5 "Deluxe Sea View" rooms priced at 600 points/night
-- **Then** the new room type appears in the hotel public catalog with 5 available units
+**Scenario: Hotel Admin updates the room type, the point price and the stars**
+- **Given** an authenticated Hotel Admin who owns the hotel "Sea View" in Alexandria
+- **When** the admin sets the room type to "Deluxe Sea View", the price to 600 points per night and the stars to 4
+- **Then** the hotel shows the new room type, price and stars in the public catalog
+- **And** the next booking of that hotel is priced at 600 points per night
 
----
+**Scenario: Hotel Admin enters an invalid price**
+- **Given** an authenticated Hotel Admin editing the "Deluxe Sea View" rooms
+- **When** the admin saves a price of 0 points per night
+- **Then** the system rejects the change with "Price must be between 1 and 100000 points"
+- **And** the previous price stays unchanged
 
-### Feature: Hotel Bank Payout Setup (US-09)
-
-**Scenario: Hotel Admin links valid IBAN**
-- **Given** an authenticated Hotel Admin setting up financial details
-- **When** the admin enters a valid IBAN and bank account name
-- **Then** the account status changes to "Verified for Direct Payouts"
+> **Deferred stories:** US-09 (link a hotel bank account) and US-11 (approve registered hotels) are **Won't** for this release, so they carry no acceptance criteria here. Their criteria will be written when they come back into scope.
 
 ---
 
