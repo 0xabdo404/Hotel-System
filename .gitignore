@@ -6,6 +6,8 @@ __pycache__/
 venv/
 env/
 .pytest_cache/
+.mypy_cache/
+.ipynb_checkpoints/
 .coverage
 .coverage.*
 htmlcov/
@@ -20,28 +22,32 @@ dist/
 !.env.example
 instance/
 *.log
+*.bak
 
 # ===== قاعدة البيانات (بتتعمل لوحدها أول تشغيل من data/hotels_egypt.json) =====
-data/inbook.db
-data/*.db
+*.db
 *.db-journal
 *.db-wal
 *.db-shm
 *.sqlite
 *.sqlite3
+data/inbook.db
 
 # ===== مخرجات الـ AI (بتتبني على Kaggle أو على جهازك) =====
+*.npy
+*.npz
 ai/index/*.npy
 ai/index/*.npz
 data/hotel_embeddings.npz
-*.npy
-*.npz
 
-# ===== الملف المكرر الكبير (نسخة الـ AI اللي بتتقرا هي ai/index/reviews_clean.csv) =====
+# ===== ملفات مكررة كبيرة =====
 data/reviews/reviews_clean.csv
 
 # ===== نسخة static القديمة (الموقع بيخدم frontend/ — web.py: static_folder=ROOT/"frontend") =====
 static/
+
+# ===== فولدر الـ wheels اللي prepare_offline.bat بينزّله =====
+wheels/
 
 # ===== نظام التشغيل والمحرر =====
 .DS_Store
@@ -49,3 +55,4 @@ Thumbs.db
 desktop.ini
 .vscode/
 .idea/
+~$*

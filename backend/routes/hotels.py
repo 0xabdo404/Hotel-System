@@ -7,7 +7,7 @@ from flask import jsonify, request, send_from_directory
 
 from ..ai_hooks import similar_hotels
 from ..chat_rules.dictionaries import AMENITIES, CITY_AR
-from ..config import CUSTOMER_FEE_PCT, EGP_PER_POINT, HOLD_HOURS, HOTEL_FEE_PCT, PACKAGES, PAGE_SIZE, PAYMENT_MODE
+from ..config import CONTACT_PHONE, CUSTOMER_FEE_PCT, EGP_PER_POINT, HOLD_HOURS, HOTEL_FEE_PCT, PACKAGES, PAGE_SIZE, PAYMENT_MODE
 from ..database import db
 from ..wallet import Fail
 from ..web import app, hotel_card, search_hotels
@@ -29,7 +29,8 @@ def meta():
     return jsonify({"cities": cities, "amenities": [{"key": k, "en": en, "ar": ar} for k, en, ar, _ in AMENITIES],
                     "packages": [{"id": k, **v, "egp": v["points"] * EGP_PER_POINT} for k, v in PACKAGES.items()],
                     "fees": {"customer": CUSTOMER_FEE_PCT, "hotel": HOTEL_FEE_PCT}, "egp_per_point": EGP_PER_POINT,
-                    "payment_mode": PAYMENT_MODE, "hold_hours": HOLD_HOURS})
+                    "payment_mode": PAYMENT_MODE, "hold_hours": HOLD_HOURS,
+                    "contact": {"phone": CONTACT_PHONE}})
 
 
 @app.get("/api/hotels")

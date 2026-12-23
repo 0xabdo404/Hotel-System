@@ -210,8 +210,11 @@ def init_db():
             print(f"\n[مهم] اتعمل حساب الأدمن {ADMIN_EMAIL} بكلمة سر عشوائية: {password}\n      احفظها دلوقتي، أو حط ADMIN_PASSWORD في .env قبل أول تشغيل.\n")
         create_user(con, ADMIN_EMAIL, password, "Site admin", "ADMIN")
         if DEMO_DATA:  # حسابات للتجربة: عميل معاه 1000 نقطة، وصاحب فندق عنده فندقين
-            create_user(con, "customer1@inbook.test", DEMO_PASSWORD, "Demo Customer", "CUSTOMER", balance=1000)
-            owner = create_user(con, "owner1@inbook.test", DEMO_PASSWORD, "Demo Owner", "OWNER")
+            demo_password = DEMO_PASSWORD or secrets.token_urlsafe(8)
+            if not DEMO_PASSWORD:
+                print(f"[تنبيه] DEMO_PASSWORD مش موجود في .env: كلمة سر الحسابات التجريبية هي {demo_password}")
+            create_user(con, "customer1@inbook.test", demo_password, "Demo Customer", "CUSTOMER", balance=1000)
+            owner = create_user(con, "owner1@inbook.test", demo_password, "Demo Owner", "OWNER")
             con.execute("UPDATE hotels SET owner_id=? WHERE id IN (SELECT id FROM hotels WHERE city='Cairo' AND price_points "
                         "BETWEEN 80 AND 300 AND stars >= 4 ORDER BY id LIMIT 2)", (owner,))
     elif not ADMIN_EMAIL:

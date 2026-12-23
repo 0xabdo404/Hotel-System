@@ -432,10 +432,16 @@ function renderNav() {
   if (u) $("#out").onclick = () => logout();
 }
 
+function contactLinks() {
+  const p = meta?.contact?.phone;
+  if (!p) return "";
+  return `<a href="https://wa.me/${esc(p)}" target="_blank" rel="noopener">WhatsApp: +${esc(p)}</a><a href="https://t.me/+${esc(p)}" target="_blank" rel="noopener">Telegram: +${esc(p)}</a>`;
+}
+
 function renderFooter() {
   $("#foot").innerHTML = `<div class="fg-fgrid">
     <div><h4>${t("login")}</h4><a href="#/login">${t("login")}</a><a href="#/register">${t("register")}</a><a href="#/wallet">${t("wallet")}</a></div>
-    <div><h4>${t("contactT")}</h4><a href="https://t.me/+201220809039" target="_blank" rel="noopener">Telegram: 01220809039</a><a href="https://wa.me/201220809039" target="_blank" rel="noopener">WhatsApp: 01220809039</a></div>
+    <div><h4>${t("contactT")}</h4>${contactLinks()}</div>
     <div><h4>${t("hotels")}</h4><a href="#/hotels">${t("hotels")}</a><a href="#/bookings">${t("bookings")}</a><a href="#/owner">${t("owner")}</a></div>
     <div><h4>${t("aboutTitle")}</h4><a href="#/">inbook Egypt</a><a href="#/hotels">${t("probBtn")}</a></div>
   </div><div class="fg-fbot">${t("footer")}</div>`;

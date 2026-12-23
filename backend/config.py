@@ -37,12 +37,12 @@ GROQ_KEY = get("GROQ_API_KEY", "").strip()   # مفتاح Groq لفهم الجم
 # (GEMINI_API_KEY كمان بيتقرا من .env بس بواسطة ملفات الـ AI الأصلية في فولدر ai)
 
 # ======================= الإعدادات العادية (قيم مبدئية، وممكن تتغيّر من .env) =======================
-ADMIN_EMAIL = get("ADMIN_EMAIL", "ahmed.tawfeek.work@gmail.com").lower()   # إيميل الأدمن الرئيسي (جيميل)
+ADMIN_EMAIL = get("ADMIN_EMAIL", "").strip().lower()   # إيميل الأدمن الرئيسي (من .env). فاضي = مفيش أدمن رئيسي
 PORT = int(get("PORT", "8000"))
 DB_PATH = Path(get("DB_PATH") or ROOT / "data" / "inbook.db")             # ملف قاعدة البيانات (بيتعمل لوحده)
 PAYMENT_MODE = get("PAYMENT_MODE", "manual")      # manual: الأدمن يؤكد الشحن | demo: النقاط تتشحن فوراً (للتجربة)
 DEMO_DATA = get("DEMO_DATA", "0") == "1"          # حسابات تجريبية (عميل + صاحب فندق) أول تشغيل
-DEMO_PASSWORD = get("DEMO_PASSWORD", "demo12345")  # كلمة سر الحسابات التجريبية فقط
+DEMO_PASSWORD = get("DEMO_PASSWORD", "")           # كلمة سر الحسابات التجريبية (من .env). فاضية = بتتولّد وتتطبع أول تشغيل
 LOGIN_HOURS = 12                                  # مدة صلاحية تسجيل الدخول بالساعات
 HOLD_HOURS = 24                                   # لو الفندق ما ردش في 24 ساعة الطلب ينتهي والنقاط ترجع
 CUSTOMER_FEE_PCT = 5                              # عمولة بتتضاف على العميل %
@@ -53,10 +53,13 @@ PACKAGES = {"BRONZE": {"points": 250, "usd": 50}, "SILVER": {"points": 1000, "us
 PAGE_SIZE = 12                                    # عدد الفنادق في الصفحة
 
 # طرق الدفع: القيم دي مبدئية وبتتعدّل بعدين من لوحة الأدمن > إعدادات الدفع. الفاضي = الطريقة مش بتظهر للعميل
-PAY_ORANGE_NUMBER = get("PAY_ORANGE_NUMBER", "01220809039").strip()
+PAY_ORANGE_NUMBER = get("PAY_ORANGE_NUMBER", "").strip()
 PAY_VODAFONE_NUMBER = get("PAY_VODAFONE_NUMBER", "").strip()
 PAY_INTL_NAME = get("PAY_INTL_NAME", "PayPal").strip()
 PAY_INTL_DETAILS = get("PAY_INTL_DETAILS", "").strip()
+
+# رقم التواصل اللي بيظهر في فوتر الموقع، بالكود الدولي من غير + (مثال: 201234567890). فاضي = مش بيظهر
+CONTACT_PHONE = get("CONTACT_PHONE", "").strip()
 
 PURGE_IMPORTED_AT = int(get("PURGE_IMPORTED_AT", "600") or 0)      # لما فنادق الأونرز توصل الرقم ده الفنادق المستوردة بتتمسح مرة واحدة (0 = مقفول)
 REVIEW_AFTER_CHECKOUT = get("REVIEW_AFTER_CHECKOUT", "1") == "1"   # 1: التقييم بعد تاريخ المغادرة | 0: بعد تأكيد الحجز (للتجربة)
